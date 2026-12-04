@@ -27,6 +27,7 @@ Nothing here is edited by hand: the branch is replaced when the template moves o
 | [`full`](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/full) | Every flag: the bus with an outbox, Infisical, feature flags, the API diff, access rules over a tenant tree, object storage, ClickHouse, MongoDB and email; three services, the third, Notifications, added by dotskit after the template made the first two. | [![CI](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml/badge.svg?branch=full)](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml?query=branch%3Afull) |
 | [`full-alt`](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/full-alt) | SQL Server, xUnit, secrets from Vault, Kubernetes manifests and the audit journal, which rides on the bus with an outbox; two services. | [![CI](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml/badge.svg?branch=full-alt)](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml?query=branch%3Afull-alt) |
 | [`full-dev`](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/full-dev) | The flags of full and the ones dev adds before a release, generated from the template's dev once a day when it has moved. A red CI here is a break in dev before a release. Its third service, Notifications, is added by dotskit after the template made the first two. | [![CI](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml/badge.svg?branch=full-dev)](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml?query=branch%3Afull-dev) |
+| [`canary`](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/canary) | Not a sample: the detector of the runner's environment. One recipe generated from the newest release of the template on the SDK the runner brings, built and tested by canary.yml. Creates no branch and is never shown on the samples page. | [![CI](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml/badge.svg?branch=canary)](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml?query=branch%3Acanary) |
 | [`lifecycle`](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/lifecycle) | The life of a solution on the template: made with the release two minors before the next one, changed by the team, then described, upgraded and grown by dotskit, each step a commit. Owned by lifecycle.yml, not generated from a release tag. | [![CI](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml/badge.svg?branch=lifecycle)](https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/workflows/ci.yml?query=branch%3Alifecycle) |
 
 The CI of each branch by day, as [the samples page](https://dotskit.sawking.tech/samples.html) shows it:
@@ -40,6 +41,8 @@ The CI of each branch by day, as [the samples page](https://dotskit.sawking.tech
 [![CI of full-alt by day](https://raw.githubusercontent.com/sawking-tech/DotNetSolutionKit.Samples/full-alt/reports/full-alt/ci.svg)](https://dotskit.sawking.tech/samples.html#full-alt)
 
 [![CI of full-dev by day](https://raw.githubusercontent.com/sawking-tech/DotNetSolutionKit.Samples/full-dev/reports/full-dev/ci.svg)](https://dotskit.sawking.tech/samples.html#full-dev)
+
+[![CI of canary by day](https://raw.githubusercontent.com/sawking-tech/DotNetSolutionKit.Samples/canary/reports/canary/ci.svg)](https://dotskit.sawking.tech/samples.html#canary)
 
 [![CI of lifecycle by day](https://raw.githubusercontent.com/sawking-tech/DotNetSolutionKit.Samples/lifecycle/reports/lifecycle/ci.svg)](https://dotskit.sawking.tech/samples.html#lifecycle)
 
@@ -55,11 +58,12 @@ come.
 On a release [regenerate](.github/workflows/regenerate.yml) rebuilds every branch: the newest tag is the
 release, and the template's samples-dispatch wakes this repository the minute the packages are out.
 full-dev follows dev instead, where the next release is built: it is rebuilt on that next release, or by
-hand, `gh workflow run regenerate.yml -f force=true`.
+hand: gh workflow run regenerate.yml -f force=true.
 [lifecycle](https://github.com/sawking-tech/DotNetSolutionKit.Samples/tree/lifecycle) is the life of a solution rather than a generation: made with the release
 two minors before the next one, changed by the team, then described, upgraded and grown by dotskit, a commit
 a step; [its workflow](.github/workflows/lifecycle.yml) keeps its own daily cron.
 After each CI run of a branch, [report](.github/workflows/report.yml) writes the run into the branch's
 reports/<branch>/ folder: tests, coverage, time and the branch's files, one file per release, and
 ci.svg, the picture of its days above.
-The automation - the chain that regenerates the branches, what starts a rebuild and what the runs mean - is in [.samples/AUTOMATION.md](.samples/AUTOMATION.md).
+The automation - what starts a rebuild and what the runs mean - is in
+[.samples/AUTOMATION.md](.samples/AUTOMATION.md).
