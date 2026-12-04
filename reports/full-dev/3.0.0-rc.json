@@ -351,6 +351,28 @@
         "branch": 68.7
       },
       "templateCommit": ""
+    },
+    {
+      "run": 47384569033,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/47384569033",
+      "commit": "7f2fe07340da175253a311e5465b45399b66832c",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-04T17:13:03Z",
+      "finished": "2026-12-04T17:16:03Z",
+      "seconds": 180,
+      "tests": {
+        "failed": 0,
+        "passed": 433,
+        "skipped": 0,
+        "total": 433
+      },
+      "coverage": {
+        "line": 85.2,
+        "branch": 68.7
+      },
+      "templateCommit": ""
     }
   ],
   "branch": "full-dev",
@@ -694,6 +716,7 @@
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth.Tests/PermissionsRegistrationTests.cs",
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth.Tests/RemotePermissionServiceTests.cs",
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth.Tests/ST.DotNetSolutionKit.Samples.Framework.Auth.Tests.csproj",
+    "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth/Authentication/ApiKeyAuthenticationHandler.cs",
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth/Authentication/AuthCookieExtensions.cs",
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth/Authentication/AuthCookieSettings.cs",
     "src/framework/ST.DotNetSolutionKit.Samples.Framework.Auth/Authentication/CsrfProtectionMiddleware.cs",
@@ -835,7 +858,6 @@
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Infrastructure/EntityFramework/DataSeeding/SystemSeedContext.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Infrastructure/InfrastructureMarker.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Infrastructure/ST.DotNetSolutionKit.Samples.Billing.Infrastructure.csproj",
-    "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Infrastructure/Security/Handlers/ApiKeyAuthenticationHandler.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Tests/Integration/PostgresDbTestExecutionContext.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Tests/ST.DotNetSolutionKit.Samples.Billing.Tests.csproj",
     "src/services/ST.DotNetSolutionKit.Samples.Billing/ST.DotNetSolutionKit.Samples.Billing.Tests/TestFramework.cs",
@@ -870,7 +892,6 @@
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Infrastructure/InfrastructureMarker.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Infrastructure/Messaging/Consumers/SendEmailCommandV1Consumer.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Infrastructure/ST.DotNetSolutionKit.Samples.Notifications.Infrastructure.csproj",
-    "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Infrastructure/Security/Handlers/ApiKeyAuthenticationHandler.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Tests/Integration/PostgresDbTestExecutionContext.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Tests/ST.DotNetSolutionKit.Samples.Notifications.Tests.csproj",
     "src/services/ST.DotNetSolutionKit.Samples.Notifications/ST.DotNetSolutionKit.Samples.Notifications.Tests/TestFramework.cs",
@@ -905,7 +926,6 @@
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Infrastructure/EntityFramework/OrdersDbContextFactory.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Infrastructure/InfrastructureMarker.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Infrastructure/ST.DotNetSolutionKit.Samples.Orders.Infrastructure.csproj",
-    "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Infrastructure/Security/Handlers/ApiKeyAuthenticationHandler.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Tests/Integration/PostgresDbTestExecutionContext.cs",
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Tests/ST.DotNetSolutionKit.Samples.Orders.Tests.csproj",
     "src/services/ST.DotNetSolutionKit.Samples.Orders/ST.DotNetSolutionKit.Samples.Orders.Tests/TestFramework.cs",
