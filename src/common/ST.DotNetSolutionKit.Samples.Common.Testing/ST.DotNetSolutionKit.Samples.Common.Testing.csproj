@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-      Test helpers tied to the audit pipeline: the audit verifiers. The portable harness (execution
-      contexts, the real-database test servers, stubs, rules) lives in
-      ST.DotNetSolutionKit.Samples.Framework.Testing, referenced below. No test framework here; a test
-      project adds its own and tells TestSkip how that framework skips a test.
+      The categories a test declares and the Shouldly import every test project takes from here. The
+      portable harness (execution contexts, the real-database test servers, stubs, rules) lives in
+      ST.DotNetSolutionKit.Samples.Framework.Testing, referenced below; the audit verifiers live in
+      Framework.Audit. No test framework here; a test project adds its own and tells TestSkip how that
+      framework skips a test.
     -->
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -17,10 +18,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Moq" />
-        <PackageReference Include="Shouldly" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-        <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+        <!-- Test libraries only: this project is referenced from test projects, and a test library that flows
+             further would put Shouldly, DiffEngine and EmptyFiles into a service's output. -->
+        <PackageReference Include="Moq" PrivateAssets="all" />
+        <PackageReference Include="Shouldly" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.AspNetCore.TestHost" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
