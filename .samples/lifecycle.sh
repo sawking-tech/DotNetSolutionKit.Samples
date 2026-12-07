@@ -36,7 +36,9 @@ fi
 # current takes the last patch of the previous major's last minor (3.0 starts from the last 2.x).
 current=$(jq -r .version "$sources/version.json")
 current="${current%%-*}"
-released=$(curl -fsS https://api.nuget.org/v3-flatcontainer/sawking.dotnetsolutionkit/index.json | jq -r '.versions[]')
+# The versions are the tags of the template's repository: a release is what carried a v<version> tag, and
+# nothing here asks nuget.org for anything - the tool is built from the sources, the template comes from them.
+released=$(git ls-remote --tags --refs "https://github.com/$template_repo.git" 'v*' | sed 's|.*refs/tags/v||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V)
 minors=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' <<< "$released" | cut -d. -f1,2 | sort -uV \
     | while read -r m; do
         # An if, so a minor at or above the current one ends the loop with status 0, not a silent exit.
@@ -45,11 +47,11 @@ minors=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' <<< "$released" | cut -d. -f1,2 | so
 if [ "${current%.0.0}" != "$current" ]; then
     # A major: the top minor below it, at its last patch.
     start_minor=$(tail -1 <<< "$minors")
-    [ -n "$start_minor" ] || { echo "nuget.org has no minor below $current to start from" >&2; exit 1; }
+    [ -n "$start_minor" ] || { echo "the tags name no minor below $current to start from" >&2; exit 1; }
     start=$(grep -E "^${start_minor//./\\.}\.[0-9]+$" <<< "$released" | sort -V | tail -1)
 else
-    # A minor: the second minor down, at its .0, or at its first release when the .0 is not on nuget.org.
-    [ "$(wc -l <<< "$minors")" -ge 2 ] || { echo "nuget.org has fewer than two minors below $current to start from" >&2; exit 1; }
+    # A minor: the second minor down, at its .0, or at its first tagged release.
+    [ "$(wc -l <<< "$minors")" -ge 2 ] || { echo "the tags name fewer than two minors below $current to start from" >&2; exit 1; }
     start_minor=$(tail -2 <<< "$minors" | head -1)
     start=$(grep -E "^${start_minor//./\\.}\.[0-9]+$" <<< "$released" | sort -V | head -1)
 fi
