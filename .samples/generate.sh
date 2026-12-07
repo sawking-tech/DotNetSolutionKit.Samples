@@ -23,19 +23,14 @@ commit=""
 hive=()
 [ -n "${TEMPLATE_HIVE:-}" ] && hive=(--debug:custom-hive "$TEMPLATE_HIVE")
 
-# A release carries the template's package and, from 2.8, its tool's; the template is installed from its own.
+# A release carries the template's package and, from 2.8, its tool's. Both are installed from the release, and the
+# tool is told the folder they sit in (DOTSKIT_TEMPLATE_PACKAGES), so nothing here asks nuget.org and nothing
+# waits for its index: the bytes are the release's, the same ones nuget.org took.
 if gh release download "$tag" -R "$template_repo" -p '*.nupkg' -D "$work/package" 2>/dev/null; then
-    dotnet new install "$work"/package/SawKing.DotNetSolutionKit.*.nupkg --force "${hive[@]}"
+    dotnet new install "$work"/package/SawKing.DotsKit.Template.*.nupkg --force "${hive[@]}" \
+        || dotnet new install "$work"/package/SawKing.DotNetSolutionKit.*.nupkg --force "${hive[@]}"
     version="${tag#v}"
-    # nuget.org indexes a release for up to half an hour; the tool installs published versions from it.
-    # Wait for the version before anything asks for it, so a run right after a release does not fail (issue #134).
-    index="https://api.nuget.org/v3-flatcontainer/sawking.dotnetsolutionkit/index.json"
-    for _ in $(seq 1 "${WAIT_MINUTES:-40}"); do
-        curl -fsS "$index" | jq -r ".versions[] | select(. == \"$version\")" | grep -q . && break
-        sleep 60
-    done
-    curl -fsS "$index" | jq -r ".versions[] | select(. == \"$version\")" | grep -q . \
-        || { echo "nuget.org has not indexed $version in ${WAIT_MINUTES:-40} minutes: the run waits for the next one." >&2; exit 1; }
+    export DOTSKIT_TEMPLATE_PACKAGES="$work/package"
 else
     git clone -q --depth 1 --branch "$tag" "https://github.com/$template_repo.git" "$work/template"
     commit=$(git -C "$work/template" rev-parse HEAD)
@@ -61,7 +56,7 @@ jq -r --arg b "$branch" --arg s "$since" '.[] | select(.branch == $b) | .generat
     "$here/variants.json" | tr -d '\r' > "$work/commands"
 [ -s "$work/commands" ] || { echo "variants.json has no commands for $branch since $since" >&2; exit 1; }
 # A command that starts with dotskit runs the template's tool of the same version: built from the sources of a
-# branch, installed from nuget.org for a release. The folder is a fresh generation: git merges into it,
+# branch, installed from the release's package folder for a release. The folder is a fresh generation: git merges into it,
 # so a local git repository is made for the run and every write is visible and undoable.
 dotskit_tool=""
 temporary_git=""
