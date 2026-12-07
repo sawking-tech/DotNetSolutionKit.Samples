@@ -112,9 +112,10 @@ step() {
 # A solution before 2.7 does not say its version, and the run knows it: it made the solution.
 step "dotskit init: the manifest of a solution made without dotskit" init --template-version "$start"
 step "dotskit upgrade: from $start to $current" upgrade --all-at-once
-step "dotskit new: a service, Catalog" new -S Catalog --MongoDB true --Notify email
-step "dotskit new: a flag of a service it has, ClickHouse for Orders" new -S Orders --ClickHouse true
-step "dotskit new --force: feature flags for Billing" new -S Billing --FeatureFlags true --force
+step "dotskit new: a service, Catalog" new -S Catalog --mongodb true --notify email
+step "dotskit new: a flag of a service it has, ClickHouse for Orders" new -S Orders --clickhouse true
+step "dotskit new --force: feature flags for Billing" new -S Billing --feature-flags true --force
+step "dotskit new: the template's code style, a file of the solution's root" new -S Orders --code-style true
 
 grep -qF "$marker" "$program" || { echo "the team's line in $program is gone" >&2; exit 1; }
 echo "the solution went from $start to $current, grew, and keeps the team's change"
