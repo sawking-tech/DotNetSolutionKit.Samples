@@ -26,8 +26,9 @@ wait_minutes="${WAIT_MINUTES:-60}"
 if [ "$#" -gt 0 ]; then
     versions="$1"
 else
-    versions=$(curl -fsS https://api.nuget.org/v3-flatcontainer/sawking.dotnetsolutionkit/index.json \
-        | jq -r '[.versions[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))] | join(" ")')
+    # The versions are the tags of the template's repository: a release is what carried a v<version> tag.
+    versions=$(git ls-remote --tags --refs "https://github.com/$template_repo.git" 'v*' \
+        | sed 's|.*refs/tags/v||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | paste -sd' ')
 fi
 # Releases older than the branch's oldest "since" have no commands for it (variants.json): skip them
 # before each one's template is fetched and installed.
