@@ -40,7 +40,9 @@
     "--FeatureFlags",
     "true",
     "--HierarchyRules",
-    "false"
+    "false",
+    "--CodeStyle",
+    "true"
   ],
   "_comment_services": "Each service by its own arguments; dotskit new adds one or joins flags to one",
   "services": [
