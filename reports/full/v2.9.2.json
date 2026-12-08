@@ -285,6 +285,20 @@
         "branch": 67.9
       },
       "templateCommit": "e023e1e97b1a3305ba0234a2a24dad9378ba84f9"
+    },
+    {
+      "run": 48060054686,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/48060054686",
+      "commit": "a5f0e4321478649d1311bbb1840ba956e01c0c7c",
+      "conclusion": "failure",
+      "event": "workflow_dispatch",
+      "workflow": "Regenerate",
+      "started": "2026-12-08T12:28:53Z",
+      "finished": "2026-12-08T12:31:15Z",
+      "seconds": 142,
+      "tests": null,
+      "coverage": null,
+      "templateCommit": "e023e1e97b1a3305ba0234a2a24dad9378ba84f9"
     }
   ],
   "branch": "full",
