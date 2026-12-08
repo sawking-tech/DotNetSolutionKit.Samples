@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      The portable testing harness: execution contexts (TestExecutionContext and its ladder up to
+      InMemoryTestExecutionContext), the domain event test wiring, the real-database test servers
+      (Integration/Postgres and Integration/SqlServer, tied to the database provider module this
+      project references conditionally), stubs for the ports that leave a service and the code rules.
+      The audit verifiers are in Framework.Audit, with the journal they hold an entity to; the
+      categories and the Shouldly import stay in Common.Testing. See template/src/framework/README.md.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>false</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\common\ST.DotNetSolutionKit.Samples.Common\ST.DotNetSolutionKit.Samples.Common.csproj" />
+        <ProjectReference Include="..\..\common\ST.DotNetSolutionKit.Samples.Common.Application\ST.DotNetSolutionKit.Samples.Common.Application.csproj" />
+        <ProjectReference Include="..\..\common\ST.DotNetSolutionKit.Samples.Common.Infrastructure\ST.DotNetSolutionKit.Samples.Common.Infrastructure.csproj" />
+        <!-- TODO: capability implementations in a framework module, recorded in the README: the
+             real-database harness is tied to the provider on purpose (its test contexts live here).
+             Rides on the #228 inversion like the kernel's own provider switch, and the reference below
+             is the provider the solution is generated with - either one. -->
+        <ProjectReference Include="..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Persistence\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mssql\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mssql.csproj" />
+        <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Framework.DomainEvents\ST.DotNetSolutionKit.Samples.Framework.DomainEvents.csproj" />
+    </ItemGroup>
+
+</Project>

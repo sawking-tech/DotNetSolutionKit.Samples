@@ -10,7 +10,7 @@ This file is committed: no tokens, keys, credentials or personal data in it.
 
 ```
 .dotskit/manifest.json              # what the solution was generated from, kept by dotskit and committed
-deploy/                             # the infrastructure and the services for docker compose or Kubernetes (with --Deploy compose or k8s)
+deploy/                             # the infrastructure and the services for docker compose or Kubernetes (with --deploy compose or k8s)
 tests/servers/                      # a script per test server (start, ready, logs, down); up.sh starts them all
 src/
 ├── Directory.Packages.props        # every package version, declared once here or in package-versions/ (central package management)
@@ -18,11 +18,12 @@ src/
 ├── common/                         # shared by every service
 │   ├── ST.DotNetSolutionKit.Samples.Common                 # domain kernel: Entity, AggregateRoot, events, specifications, exceptions
 │   ├── ST.DotNetSolutionKit.Samples.Common.Contracts       # what crosses a service boundary: routes, requests, responses, bus messages
-│   ├── ST.DotNetSolutionKit.Samples.Common.Application     # domain event pipeline, idempotency, permissions, messaging abstractions
+│   ├── ST.DotNetSolutionKit.Samples.Common.Application     # idempotency, permissions, messaging abstractions
 │   ├── ST.DotNetSolutionKit.Samples.Common.Infrastructure  # EF Core base classes, interceptors, repositories, schema guard, MassTransit
 │   ├── ST.DotNetSolutionKit.Samples.Common.Web             # web pipeline: errors, validation, Swagger, authentication, permissions
 │   └── ST.DotNetSolutionKit.Samples.Common.Testing         # test infrastructure for the services' tests
 ├── capabilities/                   # a project per capability the solution uses (email, MongoDB), referenced by the services that use it
+├── framework/                      # the systems of work, always on, package candidates: three-phase domain events, the portable testing harness
 └── services/
     ├── ST.DotNetSolutionKit.Samples.All.sln                # every project; the entry point
     └── ST.DotNetSolutionKit.Samples.<Service>/
@@ -60,6 +61,8 @@ before writing code, so the user can stop you if it is the wrong one.
 | Your own commits before a push | `/self-review` |
 | Someone else's pull request | `/code-review` |
 | Work that spans sessions | `/plan-and-iterate` |
+| The start of a session | `/load-context` |
+| The end of a session, before a long pause | `/save-context` |
 
 A review of a service class, a repository or a specification uses the review flags of the matching skill.
 
@@ -113,6 +116,10 @@ dotskit upgrade
 
 Work that does not finish in one go keeps its plan in `.claude/session-context/`, which `.gitignore` keeps
 out of the repository: `/plan-and-iterate`.
+
+A session starts by loading that folder and ends by saving it: `/load-context` reads the tasks in work and
+the details of the one we take, `/save-context` writes the progress back - the list, the rules, the file of
+each task. A loop of sessions carries the work and loses nothing between them.
 
 ---
 

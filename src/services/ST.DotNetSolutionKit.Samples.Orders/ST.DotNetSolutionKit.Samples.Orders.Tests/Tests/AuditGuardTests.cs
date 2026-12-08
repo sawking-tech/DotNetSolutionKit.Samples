@@ -1,4 +1,4 @@
-using ST.DotNetSolutionKit.Samples.Common.Tests.Audit;
+using ST.DotNetSolutionKit.Samples.Framework.Audit;
 
 namespace ST.DotNetSolutionKit.Samples.Orders.Tests.Tests;
 

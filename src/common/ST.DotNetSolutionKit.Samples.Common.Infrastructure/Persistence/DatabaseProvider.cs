@@ -1,12 +1,9 @@
-using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Application.Persistence;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence;
 using ST.DotNetSolutionKit.Samples.Common.Domain.Specifications;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Diagnostics;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Specifications;
 using Microsoft.Data.SqlClient;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.SqlServer;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mssql;
 
 namespace ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
 
@@ -99,12 +96,6 @@ public static class DatabaseProvider
         return SqlServerErrors.IsUniqueViolation(exception);
     }
 
-    /// <summary>The lock statements the MassTransit outbox runs against the solution's database.</summary>
-    public static IEntityFrameworkOutboxConfigurator UseDatabaseLocks(this IEntityFrameworkOutboxConfigurator outbox)
-    {
-        outbox.UseSqlServer();
-        return outbox;
-    }
 
     /// <summary>How the outbox statistics are read from the solution's database.</summary>
     internal static IOutboxStatsDialect CreateOutboxStatsDialect()

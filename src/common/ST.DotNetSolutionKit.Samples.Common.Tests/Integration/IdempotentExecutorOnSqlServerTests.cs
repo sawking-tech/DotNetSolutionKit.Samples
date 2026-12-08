@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 
+using ST.DotNetSolutionKit.Samples.Framework.Testing;
+using ST.DotNetSolutionKit.Samples.Framework.Testing.Integration;
+
 namespace ST.DotNetSolutionKit.Samples.Common.Tests.Integration;
 
 [TestFixture]

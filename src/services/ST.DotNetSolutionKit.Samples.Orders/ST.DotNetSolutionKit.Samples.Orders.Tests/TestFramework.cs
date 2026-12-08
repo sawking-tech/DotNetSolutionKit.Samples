@@ -2,6 +2,7 @@ global using Xunit;
 global using Shouldly;
 using System.Runtime.CompilerServices;
 using ST.DotNetSolutionKit.Samples.Common.Tests;
+using ST.DotNetSolutionKit.Samples.Framework.Testing;
 using Xunit.v3;
 
 
