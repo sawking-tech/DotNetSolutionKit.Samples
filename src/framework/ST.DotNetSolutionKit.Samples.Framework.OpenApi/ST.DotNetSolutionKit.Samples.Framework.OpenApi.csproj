@@ -33,6 +33,11 @@
         <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Framework.Auth\ST.DotNetSolutionKit.Samples.Framework.Auth.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- TODO: another module's implementation under the flag: the FeatureGate filters of the
+             Swagger document live in Framework.FeatureFlags. Same reason shape as the Auth reference above. -->
+        <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags.csproj" />
+    </ItemGroup>
 
     <ItemGroup>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
