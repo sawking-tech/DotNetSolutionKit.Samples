@@ -13,12 +13,12 @@ ice blue or dark red from day 30 on. A day keeps its colour; a new run makes its
 again. A pale square is a day before the first run; the fading squares on the right are the weeks to
 come.
 
-Generated from [DotNetSolutionKit v2.9.2](https://github.com/sawking-tech/DotNetSolutionKit/releases/tag/v2.9.2) with:
+Generated from [DotNetSolutionKit v3.0.0](https://github.com/sawking-tech/DotNetSolutionKit/releases/tag/v3.0.0) with:
 
 ```bash
-dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders -M false --GitHubCiCd true
-dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Billing
-dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Gateway --ApiGateway true
+dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders --solution --github-cicd true --allow-scripts yes
+dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Billing --allow-scripts yes
+dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Gateway --api-gateway true --allow-scripts yes
 ```
 
 Nothing here is edited by hand: the branch is replaced when the template moves on.

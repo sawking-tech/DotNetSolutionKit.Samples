@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-      What a service's tests build on, whichever test framework they use: execution contexts, the
-      PostgreSQL test databases, stubs, and the rule checks. No test framework here; a test project
-      adds its own and tells TestSkip how that framework skips a test.
+      The categories a test declares and the Shouldly import every test project takes from here. The
+      portable harness (execution contexts, the real-database test servers, stubs, rules) lives in
+      ST.DotNetSolutionKit.Samples.Framework.Testing, referenced below; the audit verifiers live in
+      Framework.Audit. No test framework here; a test project adds its own and tells TestSkip how that
+      framework skips a test.
     -->
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -11,15 +13,17 @@
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
         <IsTestProject>false</IsTestProject>
-        <!-- The types keep the namespaces they had in Common.Tests, so tests written against them still build. -->
+        <!-- The remaining types keep the namespaces they had in Common.Tests, so tests written against them still build. -->
         <RootNamespace>ST.DotNetSolutionKit.Samples.Common.Tests</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Moq" />
-        <PackageReference Include="Shouldly" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-        <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+        <!-- Test libraries only: this project is referenced from test projects, and a test library that flows
+             further would put Shouldly, DiffEngine and EmptyFiles into a service's output. -->
+        <PackageReference Include="Moq" PrivateAssets="all" />
+        <PackageReference Include="Shouldly" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.AspNetCore.TestHost" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
@@ -28,6 +32,7 @@
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Infrastructure\ST.DotNetSolutionKit.Samples.Common.Infrastructure.csproj" />
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Contracts\ST.DotNetSolutionKit.Samples.Common.Contracts.csproj" />
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Web\ST.DotNetSolutionKit.Samples.Common.Web.csproj" />
+      <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.Testing\ST.DotNetSolutionKit.Samples.Framework.Testing.csproj" />
     </ItemGroup>
 
 </Project>

@@ -2,9 +2,10 @@
 
 using System.Reflection;
 using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
-using ST.DotNetSolutionKit.Samples.Common.Web.Authentication;
+using ST.DotNetSolutionKit.Samples.Framework.Auth.Authentication;
 using ST.DotNetSolutionKit.Samples.Common.Web.Gateway;
 using ST.DotNetSolutionKit.Samples.Common.Web.Setup;
+using ST.DotNetSolutionKit.Samples.Framework.OpenApi;
 using ST.DotNetSolutionKit.Samples.Gateway.API.Setup;
 using Serilog;
 

@@ -1,6 +1,7 @@
-using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
 using ST.DotNetSolutionKit.Samples.Billing.Application;
 using ST.DotNetSolutionKit.Samples.Billing.Infrastructure;
+using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
+using ST.DotNetSolutionKit.Samples.Framework.Auth.Configuration;
 
 namespace ST.DotNetSolutionKit.Samples.Billing.API.Setup;
 
