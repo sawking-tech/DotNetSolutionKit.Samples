@@ -1,6 +1,6 @@
 {
   "_comment_template": "The version of DotNetSolutionKit the solution is generated with; dotskit upgrade moves it to the tool's",
-  "template": "2.9.2",
+  "template": "3.0.0",
   "_comment_solution": "The template's arguments of Common and the root: the names, the database, the deployment, the flags the services share",
   "solution": [
     "--NamespaceRoot", "ST",
@@ -20,7 +20,8 @@
     "--DiffApi", "false",
     "--GitHubCiCd", "true",
     "--FeatureFlags", "false",
-    "--HierarchyRules", "false"
+    "--HierarchyRules", "false",
+    "--CodeStyle", "false"
   ],
   "_comment_services": "Each service by its own arguments; dotskit new adds one or joins flags to one",
   "services": [
@@ -35,7 +36,7 @@
       "--Audit", "false",
       "--Infisical", "false",
       "--Vault", "false",
-      "--HttpPort", "5391",
+      "--HttpPort", "5670",
       "--DiffApi", "false",
       "--FeatureFlags", "false",
       "--HierarchyRules", "false"
