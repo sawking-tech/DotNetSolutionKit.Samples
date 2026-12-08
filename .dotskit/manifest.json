@@ -16,7 +16,9 @@
     "--ClickHouse",
     "false",
     "--MongoDB",
-    "false",
+    "true",
+    "--Notify",
+    "email",
     "--Audit",
     "false",
     "--TestFramework",
@@ -81,6 +83,20 @@
       "rabbitmq:outbox",
       "--Storage",
       "true"
+    ],
+    [
+      "--ServiceNameOrCustom",
+      "Catalog",
+      "--MongoDB",
+      "true",
+      "--Notify",
+      "email",
+      "--HttpPort",
+      "5000",
+      "--Infisical",
+      "false",
+      "--Vault",
+      "false"
     ]
   ],
   "_comment_packages": "How much of the template\u0027s package versions an upgrade brings",
