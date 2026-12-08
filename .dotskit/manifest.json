@@ -42,7 +42,7 @@
     "--HierarchyRules",
     "true",
     "--CodeStyle",
-    "false"
+    "true"
   ],
   "_comment_services": "Each service by its own arguments; dotskit new adds one or joins flags to one",
   "services": [
@@ -68,7 +68,7 @@
       "--Vault",
       "false",
       "--HttpPort",
-      "5885",
+      "5037",
       "--DiffApi",
       "true",
       "--FeatureFlags",
@@ -80,7 +80,7 @@
       "--ServiceNameOrCustom",
       "Billing",
       "--HttpPort",
-      "5318",
+      "5387",
       "--Messaging",
       "rabbitmq:outbox",
       "--Storage",
@@ -117,5 +117,6 @@
     "updates": "minor",
     "_comment_pinned": "Packages kept on the version given here, whatever the template brings; the upgrade report names each one",
     "pinned": {}
-  }
+  },
+  "_comment_cooldownHours": "The hours a release of the template waits before this solution takes it; at least the tool\u0027s own 48, and a higher value here is the team\u0027s choice"
 }

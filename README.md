@@ -13,10 +13,10 @@ ice blue or dark red from day 30 on. A day keeps its colour; a new run makes its
 again. A pale square is a day before the first run; the fading squares on the right are the weeks to
 come.
 
-Generated from DotNetSolutionKit dev at [8bc2603](https://github.com/sawking-tech/DotNetSolutionKit/commit/8bc2603a0feb12c95524c87caa6ada99521fcf58), not a release, with:
+Generated from DotNetSolutionKit dev at [1e5cbc2](https://github.com/sawking-tech/DotNetSolutionKit/commit/1e5cbc28e38ad9f5f37c9ca9d86d3d6bd645c2bb), not a release, with:
 
 ```bash
-dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders --solution --github-cicd true --messaging rabbitmq:outbox -I true --diff-api true --feature-flags true --hierarchy-rules true --storage true --clickhouse true --mongodb true --allow-scripts yes
+dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders --solution --github-cicd true --messaging rabbitmq:outbox -I true --diff-api true --feature-flags true --hierarchy-rules true --storage true --clickhouse true --mongodb true --allow-scripts yes --code-style true
 dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Billing --messaging rabbitmq:outbox -I true --diff-api true --feature-flags true --storage true --clickhouse true --allow-scripts yes
 dotskit init
 dotskit new -S Notifications --notify email --messaging rabbitmq:outbox --diff-api true
