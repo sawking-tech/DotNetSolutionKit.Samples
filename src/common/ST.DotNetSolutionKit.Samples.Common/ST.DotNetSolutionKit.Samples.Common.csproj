@@ -13,5 +13,4 @@
     <ItemGroup>
       <PackageReference Include="LinqSpecs" />
     </ItemGroup>
-
 </Project>

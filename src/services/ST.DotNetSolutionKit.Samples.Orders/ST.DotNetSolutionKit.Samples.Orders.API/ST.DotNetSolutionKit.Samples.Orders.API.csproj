@@ -3,7 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <!-- The template version this service was generated from; Directory.Build.props checks its major -->
-        <DotNetSolutionKitServiceVersion>2.9.2</DotNetSolutionKitServiceVersion>
+        <DotNetSolutionKitServiceVersion>source</DotNetSolutionKitServiceVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -27,6 +27,10 @@
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Contracts\ST.DotNetSolutionKit.Samples.Common.Contracts.csproj" />
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Infrastructure\ST.DotNetSolutionKit.Samples.Common.Infrastructure.csproj" />
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Web\ST.DotNetSolutionKit.Samples.Common.Web.csproj" />
+      <ProjectReference Include="..\..\..\framework\ST.DotNetSolutionKit.Samples.Framework.Auth\ST.DotNetSolutionKit.Samples.Framework.Auth.csproj" />
+      <ProjectReference Include="..\..\..\framework\ST.DotNetSolutionKit.Samples.Framework.OpenApi\ST.DotNetSolutionKit.Samples.Framework.OpenApi.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Messaging\ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ\ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Background\ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire\ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire.csproj" />
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Orders.Application\ST.DotNetSolutionKit.Samples.Orders.Application.csproj" />
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Orders.Infrastructure\ST.DotNetSolutionKit.Samples.Orders.Infrastructure.csproj" />
     </ItemGroup>
