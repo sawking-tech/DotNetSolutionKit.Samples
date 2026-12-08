@@ -41,6 +41,9 @@
 
     <!-- The Swagger document leaves the endpoints behind a closed [FeatureGate] out; the filters
          live in the FeatureFlags module and arrive with the flag. -->
+    <ItemGroup>
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags.csproj" />
+    </ItemGroup>
 
     <ItemGroup>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
