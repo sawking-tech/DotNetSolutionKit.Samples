@@ -33,6 +33,7 @@
       <ProjectReference Include="../../../framework/ST.DotNetSolutionKit.Samples.Framework.Testing/ST.DotNetSolutionKit.Samples.Framework.Testing.csproj" />
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Contracts\ST.DotNetSolutionKit.Samples.Common.Contracts.csproj" />
       <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Persistence\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Analytics\ST.DotNetSolutionKit.Samples.Capabilities.Analytics.ClickHouse\ST.DotNetSolutionKit.Samples.Capabilities.Analytics.ClickHouse.csproj" />
     </ItemGroup>
 
 </Project>
