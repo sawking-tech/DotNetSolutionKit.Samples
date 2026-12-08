@@ -14,20 +14,35 @@
         <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common\ST.DotNetSolutionKit.Samples.Common.csproj" />
         <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Contracts\ST.DotNetSolutionKit.Samples.Common.Contracts.csproj" />
         <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Application\ST.DotNetSolutionKit.Samples.Common.Application.csproj" />
+        <ProjectReference Include="..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Persistence\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Abstractions\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Abstractions.csproj" />
         <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Common.Infrastructure\ST.DotNetSolutionKit.Samples.Common.Infrastructure.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
         <PackageReference Include="Serilog.AspNetCore" />
         <PackageReference Include="Serilog.Enrichers.Environment" />
         <PackageReference Include="Serilog.Enrichers.Span" />
         <PackageReference Include="Serilog.Settings.Configuration" />
-        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-        <PackageReference Include="SharpGrip.FluentValidation.AutoValidation.Mvc" />
+        <PackageReference Include="FluentValidation" />
         <PackageReference Include="Swashbuckle.AspNetCore" />
-        <!-- [FeatureGate] for endpoints behind a flag. -->
-        <PackageReference Include="Microsoft.FeatureManagement.AspNetCore" />
+    </ItemGroup>
+
+    <!-- The web pipeline is assembled here (PlatformWebHost), and its auth and validation wiring
+         live in the Framework modules the pipeline is incomplete without: the kernel references
+         them the way DbContextBase references Framework.DomainEvents (ADR-009's one mandatory
+         reference, written there). These four are the same arrangement, not yet written into the
+         ADR: TODO - either ADR-009 names them mandatory or the wiring moves out of the kernel. -->
+    <ItemGroup>
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.Auth\ST.DotNetSolutionKit.Samples.Framework.Auth.csproj" />
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.OpenApi\ST.DotNetSolutionKit.Samples.Framework.OpenApi.csproj" />
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.Validation\ST.DotNetSolutionKit.Samples.Framework.Validation.csproj" />
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.Observability\ST.DotNetSolutionKit.Samples.Framework.Observability.csproj" />
+    </ItemGroup>
+
+    <!-- The Swagger document leaves the endpoints behind a closed [FeatureGate] out; the filters
+         live in the FeatureFlags module and arrive with the flag. -->
+    <ItemGroup>
+        <ProjectReference Include="..\..\framework\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags\ST.DotNetSolutionKit.Samples.Framework.FeatureFlags.csproj" />
     </ItemGroup>
 
     <ItemGroup>

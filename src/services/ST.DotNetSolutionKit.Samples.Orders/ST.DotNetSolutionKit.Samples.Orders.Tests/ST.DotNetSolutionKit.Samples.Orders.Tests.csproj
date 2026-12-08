@@ -30,8 +30,11 @@
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Orders.Infrastructure\ST.DotNetSolutionKit.Samples.Orders.Infrastructure.csproj" />
       <ProjectReference Include="..\ST.DotNetSolutionKit.Samples.Orders.API\ST.DotNetSolutionKit.Samples.Orders.API.csproj" />
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Testing\ST.DotNetSolutionKit.Samples.Common.Testing.csproj" />
+      <ProjectReference Include="../../../framework/ST.DotNetSolutionKit.Samples.Framework.Testing/ST.DotNetSolutionKit.Samples.Framework.Testing.csproj" />
       <ProjectReference Include="..\..\..\common\ST.DotNetSolutionKit.Samples.Common.Contracts\ST.DotNetSolutionKit.Samples.Common.Contracts.csproj" />
-      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Mongo\ST.DotNetSolutionKit.Samples.Capabilities.Mongo.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Persistence\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mongo\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mongo.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Persistence\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions\ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions.csproj" />
+      <ProjectReference Include="..\..\..\capabilities\ST.DotNetSolutionKit.Samples.Capabilities.Analytics\ST.DotNetSolutionKit.Samples.Capabilities.Analytics.ClickHouse\ST.DotNetSolutionKit.Samples.Capabilities.Analytics.ClickHouse.csproj" />
     </ItemGroup>
 
 </Project>

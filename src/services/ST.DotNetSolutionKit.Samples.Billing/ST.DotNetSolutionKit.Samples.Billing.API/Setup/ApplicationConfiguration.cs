@@ -1,7 +1,8 @@
 using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
-using ST.DotNetSolutionKit.Samples.Common.Application.FeatureManagement;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Configuration.Secrets;
+using ST.DotNetSolutionKit.Samples.Framework.FeatureFlags;
+using ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore;
 using ST.DotNetSolutionKit.Samples.Common.Web.Setup;
+using ST.DotNetSolutionKit.Samples.Framework.OpenApi;
 namespace ST.DotNetSolutionKit.Samples.Billing.API.Setup;
 
 internal static class ApplicationConfiguration
@@ -9,8 +10,8 @@ internal static class ApplicationConfiguration
     public static IConfigurationBuilder SetupAppConfiguration(
         this IConfigurationBuilder builder, IHostEnvironment env, string[] args)
     {
-        // Platform feature flags, shipped from Common so every service reads the same file and a
-        // feature means one thing across the platform. First, so everything below can override it.
+        // Platform feature flags, shipped from the FeatureFlags module so every service reads the same
+        // file and a feature means one thing across the platform. First, so everything below can override it.
         builder.AddPlatformFeatures();
 
         // Always base config
@@ -32,7 +33,7 @@ internal static class ApplicationConfiguration
         // Always connect environment variables (secrets, dynamic parameters)
         builder.AddEnvironmentVariables();
 
-        // The secret store goes last, so a value it holds wins over anything shipped in the image. Its
+        // The configuration store goes last, so a value it holds wins over anything shipped in the image. Its
         // connection (project, environment, folders, whether it is required) is read from the Infisical
         // section of configuration; the machine identity comes from environment variables, added above.
         // The arguments are fallbacks for when configuration says nothing: the service's own folder, and
@@ -40,7 +41,7 @@ internal static class ApplicationConfiguration
         // Skipped for --schema-only: a build agent producing the API document holds no store identity.
         if (!SchemaOnlyMode.IsEnabled(args))
         {
-            builder.AddPlatformSecrets("/billing", optional: env.IsEnvironment("Local"));
+            builder.AddPlatformConfiguration("/billing", optional: env.IsEnvironment("Local"));
         }
 
         // With the database switched off, what is stored in it goes off too: the job server, and the bus

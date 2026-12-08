@@ -1,6 +1,6 @@
 {
   "_comment_template": "The version of DotNetSolutionKit the solution is generated with; dotskit upgrade moves it to the tool\u0027s",
-  "template": "2.9.2",
+  "template": "3.0.0",
   "_comment_solution": "The template\u0027s arguments of Common and the root: the names, the database, the deployment, the flags the services share",
   "solution": [
     "--NamespaceRoot",
@@ -10,7 +10,7 @@
     "--Hangfire",
     "true",
     "--Messaging",
-    "outbox",
+    "rabbitmq:outbox",
     "--Storage",
     "true",
     "--ClickHouse",
@@ -40,6 +40,8 @@
     "--FeatureFlags",
     "true",
     "--HierarchyRules",
+    "true",
+    "--CodeStyle",
     "true"
   ],
   "_comment_services": "Each service by its own arguments; dotskit new adds one or joins flags to one",
@@ -50,7 +52,7 @@
       "--Hangfire",
       "true",
       "--Messaging",
-      "outbox",
+      "rabbitmq:outbox",
       "--ApiGateway",
       "false",
       "--Storage",
@@ -66,7 +68,7 @@
       "--Vault",
       "false",
       "--HttpPort",
-      "5796",
+      "5019",
       "--DiffApi",
       "true",
       "--FeatureFlags",
@@ -78,9 +80,9 @@
       "--ServiceNameOrCustom",
       "Billing",
       "--HttpPort",
-      "5748",
+      "5752",
       "--Messaging",
-      "outbox",
+      "rabbitmq:outbox",
       "--Storage",
       "true",
       "--ClickHouse",
@@ -98,7 +100,7 @@
       "--Notify",
       "email",
       "--Messaging",
-      "outbox",
+      "rabbitmq:outbox",
       "--DiffApi",
       "true",
       "--HttpPort",
@@ -115,5 +117,6 @@
     "updates": "minor",
     "_comment_pinned": "Packages kept on the version given here, whatever the template brings; the upgrade report names each one",
     "pinned": {}
-  }
+  },
+  "_comment_cooldownHours": "The hours a release of the template waits before this solution takes it; at least the tool\u0027s own 48, and a higher value here is the team\u0027s choice"
 }
