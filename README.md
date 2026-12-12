@@ -13,7 +13,7 @@ ice blue or dark red from day 30 on. A day keeps its colour; a new run makes its
 again. A pale square is a day before the first run; the fading squares on the right are the weeks to
 come.
 
-Generated from DotNetSolutionKit dev at [2c50e5d](https://github.com/sawking-tech/DotNetSolutionKit/commit/2c50e5d5b00c4c75faf2247ecf1b59062537dc9b), not a release, with:
+Generated from DotNetSolutionKit dev at [f1bcfa9](https://github.com/sawking-tech/DotNetSolutionKit/commit/f1bcfa93bd2ee6779bfb46f3b737d6ef9e0bda7d), not a release, with:
 
 ```bash
 dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders --solution --github-cicd true --messaging rabbitmq:outbox -I true --diff-api true --feature-flags true --hierarchy-rules true --storage true --clickhouse true --mongodb true --allow-scripts yes --code-style true
