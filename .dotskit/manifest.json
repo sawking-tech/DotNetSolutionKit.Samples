@@ -36,7 +36,7 @@
       "--Audit", "true",
       "--Infisical", "false",
       "--Vault", "true",
-      "--HttpPort", "5820",
+      "--HttpPort", "5689",
       "--DiffApi", "false",
       "--FeatureFlags", "false",
       "--HierarchyRules", "false"
