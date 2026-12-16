@@ -112,7 +112,10 @@ jobs:
         run: |
           [ "$COVERAGE" = true ] || exit 0
           dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.*
-          wiring="-*.Migrations.*;-*EntityConfiguration*;-*.Designer;-*Program;-*Startup;-*DependencyInjection*;-*ServiceCollectionExtensions;-*.Controllers.*;-*Controller;-*.DataSeeding.*;-*Seeder;-*MigrationRunner;-*DbContextFactory;-*.Security.Handlers.*;-*.Security.Filters.*"
+          # Exclude .NET 10 Roslyn source-generated classes (Microsoft.AspNetCore.OpenApi.Generated and
+          # System.Runtime.CompilerServices) emitted into each *.API assembly: they add ~217 lines / 206 branches
+          # of framework-generated wiring per service and drag branch coverage down from ~68% to ~35%.
+          wiring="-*.Migrations.*;-*EntityConfiguration*;-*.Designer;-*Program;-*Startup;-*DependencyInjection*;-*ServiceCollectionExtensions;-*.Controllers.*;-*Controller;-*.DataSeeding.*;-*Seeder;-*MigrationRunner;-*DbContextFactory;-*.Security.Handlers.*;-*.Security.Filters.*;-Microsoft.AspNetCore.OpenApi.Generated*;-System.Runtime.CompilerServices*"
           report() {
             reportgenerator \
               -reports:"coverage/**/coverage.cobertura.xml" \
@@ -122,7 +125,12 @@ jobs:
               -classfilters:"$3"
             { echo "## $1"; cat "coverage/report/$1/SummaryGithub.md"; } >> "$GITHUB_STEP_SUMMARY"
           }
-          report Common "+ST.DotNetSolutionKit.Samples.Common;+ST.DotNetSolutionKit.Samples.Common.*" "$wiring;-*.API.Setup.*"
+          for layer in Common Framework Capabilities; do
+            dir="src/${layer,,}"
+            [ -d "$dir" ] || continue
+            find "$dir" -name '*.csproj' ! -name '*.Tests.csproj' ! -name '*.Testing.csproj' -print -quit | grep -q . || continue
+            report "$layer" "+ST.DotNetSolutionKit.Samples.$layer;+ST.DotNetSolutionKit.Samples.$layer.*" "$wiring;-*.API.Setup.*"
+          done
           for path in src/services/ST.DotNetSolutionKit.Samples.*/; do
             folder=$(basename "$path")
             assemblies="+$folder;+$folder.*"
