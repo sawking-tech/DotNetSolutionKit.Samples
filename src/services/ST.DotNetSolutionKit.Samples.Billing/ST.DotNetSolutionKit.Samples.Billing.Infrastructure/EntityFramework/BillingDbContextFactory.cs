@@ -2,7 +2,7 @@ using JetBrains.Annotations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Postgres;
 
 namespace ST.DotNetSolutionKit.Samples.Billing.Infrastructure.EntityFramework;
 
@@ -12,7 +12,7 @@ public class BillingDbContextFactory : IDesignTimeDbContextFactory<BillingDbCont
     private static DbContextOptions<BillingDbContext> GetOptions(string connectionString)
     {
         var options = new DbContextOptionsBuilder<BillingDbContext>();
-        options.UseDatabase(connectionString, BillingDbContext.DefaultSchemaName);
+        options.UsePostgresDatabase(connectionString, BillingDbContext.DefaultSchemaName);
         return options.Options;
     }
 
@@ -58,7 +58,7 @@ public class BillingDbContextFactory : IDesignTimeDbContextFactory<BillingDbCont
             Console.WriteLine(
                 "Connection string 'DefaultConnection' not found: using a placeholder. " +
                 "Enough to add a migration; set ConnectionStrings__DefaultConnection to touch a database.");
-            return DatabaseProvider.DesignTimeConnectionString;
+            return PostgresPersistence.DesignTimeConnectionString;
         }
 
         Console.WriteLine("Successfully found connection string");
@@ -70,7 +70,7 @@ public class BillingDbContextFactory : IDesignTimeDbContextFactory<BillingDbCont
         var connectionString = GetConnectionString();
 
         // Name the target database without the credentials: this output lands in terminals and CI logs.
-        Console.WriteLine($"Database: {DatabaseProvider.DescribeTarget(connectionString)}");
+        Console.WriteLine($"Database: {PostgresPersistence.DescribeTarget(connectionString)}");
 
         return new BillingDbContext(GetOptions(connectionString));
     }

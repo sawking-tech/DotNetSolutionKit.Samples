@@ -10,7 +10,7 @@ using ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ;
 using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework;
 using ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire;
 using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Postgres;
 using ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications;
 using ST.DotNetSolutionKit.Samples.Notifications.Application;
 using ST.DotNetSolutionKit.Samples.Notifications.Infrastructure.EntityFramework;
@@ -24,6 +24,9 @@ namespace ST.DotNetSolutionKit.Samples.Notifications.Infrastructure;
 [SuppressMessage("ReSharper", "UnusedMethodReturnValue.Local")]
 public static partial class DependencyInjection
 {
+    /// <summary>The name of the configured database provider, used by health checks and logs.</summary>
+    public const string DatabaseProviderName = PostgresPersistence.ProviderName;
+
     /// <summary>
     /// Register infrastructure services.
     /// </summary>
@@ -47,7 +50,7 @@ public static partial class DependencyInjection
             var serviceName = typeof(DomainMarker).Namespace!;
 
             // 1. Guard for Main Database Schema
-            DatabaseProvider.EnsureExclusiveSchema(connectionString, NotificationsDbContext.DefaultSchemaName, serviceName);
+            PostgresPersistence.EnsureExclusiveSchema(connectionString, NotificationsDbContext.DefaultSchemaName, serviceName);
         }
         else
         {
@@ -64,7 +67,7 @@ public static partial class DependencyInjection
         // are not re-attached to a context handed back by the pool, and they would quietly do nothing.
         services.AddDbContext<NotificationsDbContext>((sp, options) =>
         {
-            options.UseDatabase(connectionString, NotificationsDbContext.DefaultSchemaName);
+            options.UsePostgresDatabase(connectionString, NotificationsDbContext.DefaultSchemaName);
             if (!switches.Database)
                 options.UseSwitchedOffDatabase();
             options.ApplyDomainEventInterceptors(sp);
@@ -79,9 +82,9 @@ public static partial class DependencyInjection
 
         // Repositories
 
-        // Specifications: case-insensitive search; readable numbers from a sequence, taken before the
-        // entity is created
-        services.AddDatabaseQueries<NotificationsDbContext>();
+        // Database provider services: error classification, migration lock, outbox stats dialect,
+        // case-insensitive search and short-id sequence generator
+        services.AddPostgresPersistence<NotificationsDbContext>();
 
         // Email, the Email section: the transport of the provider it names, the sandbox outside Production
         services.AddNotifications(configuration);

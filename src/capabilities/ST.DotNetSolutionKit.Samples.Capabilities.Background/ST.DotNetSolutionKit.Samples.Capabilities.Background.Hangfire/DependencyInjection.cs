@@ -1,13 +1,13 @@
 using Hangfire;
 using Hangfire.PostgreSql;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Postgres;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
 
 namespace ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire;
 
-// Hangfire, with its storage in the service's own schema of the solution's database. Hangfire keeps a
-// storage package per database, so this wiring and the database provider switch in Common are the two
-// places that know which database the solution uses.
+// Hangfire, with its storage and schema guard in the service's own schema of the solution's database.
+// Hangfire keeps a storage package per database, so this wiring and each service's Infrastructure
+// composition know which database the solution uses.
 public static class DependencyInjection
 {
     /// <summary>Register Hangfire, its storage in the service's schema, and the job filters.</summary>
@@ -20,7 +20,7 @@ public static class DependencyInjection
         string schemaName)
     {
         // Guard for Hangfire Schema
-        DatabaseProvider.EnsureExclusiveSchema(connectionString, schemaName, serviceName);
+        PostgresPersistence.EnsureExclusiveSchema(connectionString, schemaName, serviceName);
 
         services.AddHangfire(config =>
         {
