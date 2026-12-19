@@ -4,7 +4,7 @@ using ST.DotNetSolutionKit.Samples.Framework.Testing;
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 using Npgsql;
 
 namespace ST.DotNetSolutionKit.Samples.Framework.Testing;

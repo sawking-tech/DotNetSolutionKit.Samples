@@ -3,7 +3,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 
 /// <summary>
 /// Finalizes the domain event lifecycle by executing Post-Commit or Rollback phases.
