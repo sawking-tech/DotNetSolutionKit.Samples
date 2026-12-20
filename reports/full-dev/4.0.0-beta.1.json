@@ -263,6 +263,28 @@
         "branch": 67.9
       },
       "templateCommit": ""
+    },
+    {
+      "run": 50622451531,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/50622451531",
+      "commit": "302920d2c9f550d0782c046bcf044cc4e6de58a3",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-20T12:02:04Z",
+      "finished": "2026-12-20T12:04:55Z",
+      "seconds": 171,
+      "tests": {
+        "failed": 0,
+        "passed": 537,
+        "skipped": 0,
+        "total": 537
+      },
+      "coverage": {
+        "line": 74.4,
+        "branch": 68.8
+      },
+      "templateCommit": ""
     }
   ],
   "branch": "full-dev",
@@ -285,8 +307,8 @@
     ".claude/skills/scaffold-service/SKILL.md",
     ".claude/skills/self-review/SKILL.md",
     ".dockerignore",
-    ".dotskit/logs/dotskit-20261220-110040-084.jsonl",
-    ".dotskit/logs/dotskit-20261220-110053-097.jsonl",
+    ".dotskit/logs/dotskit-20261220-120005-103.jsonl",
+    ".dotskit/logs/dotskit-20261220-120020-323.jsonl",
     ".dotskit/manifest.json",
     ".dotskit/protected-files.json",
     ".editorconfig",
@@ -354,6 +376,7 @@
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications.Tests/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications.Tests.csproj",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications.Tests/Tests/EmailRegistrationTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications.Tests/Tests/EmailTransportTests.cs",
+    "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications.Tests/Tests/GraphClientFactoryTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications/Adapters/GraphClientAdapter.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications/BaseEmailTransport.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.Notifications/DependencyInjection.cs",
@@ -438,6 +461,7 @@
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Abstractions.csproj",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Tests/GlobalUsings.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Tests/S3ObjectStorageTests.cs",
+    "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Tests/S3ObjectStorageUnitTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Tests/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3.Tests.csproj",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3/DependencyInjection.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Persistence/ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3/NullS3ObjectStorage.cs",
@@ -527,6 +551,7 @@
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Configuration/DependencySwitchesTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Configuration/ReloadableTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Domain/Policy/HierarchyRulesTests.cs",
+    "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Errors/ErrorHandlingExtensionsTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Errors/ErrorHandlingTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Errors/PlatformExceptionMapperTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Tests/Events/DomainEventScopeContextTests.cs",
