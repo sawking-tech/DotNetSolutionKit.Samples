@@ -307,6 +307,28 @@
         "branch": 70.3
       },
       "templateCommit": ""
+    },
+    {
+      "run": 50632852088,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/50632852088",
+      "commit": "a14d5e868eeae8276efe9a0d7bc0f10d3529b07b",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-20T13:43:38Z",
+      "finished": "2026-12-20T13:46:34Z",
+      "seconds": 176,
+      "tests": {
+        "failed": 0,
+        "passed": 633,
+        "skipped": 0,
+        "total": 633
+      },
+      "coverage": {
+        "line": 74.4,
+        "branch": 70.3
+      },
+      "templateCommit": ""
     }
   ],
   "branch": "full-dev",
@@ -329,8 +351,8 @@
     ".claude/skills/scaffold-service/SKILL.md",
     ".claude/skills/self-review/SKILL.md",
     ".dockerignore",
-    ".dotskit/logs/dotskit-20261220-131148-899.jsonl",
-    ".dotskit/logs/dotskit-20261220-131200-988.jsonl",
+    ".dotskit/logs/dotskit-20261220-134153-260.jsonl",
+    ".dotskit/logs/dotskit-20261220-134203-288.jsonl",
     ".dotskit/manifest.json",
     ".dotskit/protected-files.json",
     ".editorconfig",
