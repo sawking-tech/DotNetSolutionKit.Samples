@@ -241,6 +241,28 @@
         "branch": 67.7
       },
       "templateCommit": ""
+    },
+    {
+      "run": 50616661310,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/50616661310",
+      "commit": "e2f3fbba16e901a49bf539f5d8d76f7a057e98b7",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-20T11:02:06Z",
+      "finished": "2026-12-20T11:05:04Z",
+      "seconds": 178,
+      "tests": {
+        "failed": 0,
+        "passed": 500,
+        "skipped": 0,
+        "total": 500
+      },
+      "coverage": {
+        "line": 73.6,
+        "branch": 67.9
+      },
+      "templateCommit": ""
     }
   ],
   "branch": "full-dev",
@@ -263,8 +285,8 @@
     ".claude/skills/scaffold-service/SKILL.md",
     ".claude/skills/self-review/SKILL.md",
     ".dockerignore",
-    ".dotskit/logs/dotskit-20261220-095004-591.jsonl",
-    ".dotskit/logs/dotskit-20261220-095015-251.jsonl",
+    ".dotskit/logs/dotskit-20261220-110040-084.jsonl",
+    ".dotskit/logs/dotskit-20261220-110053-097.jsonl",
     ".dotskit/manifest.json",
     ".dotskit/protected-files.json",
     ".editorconfig",
@@ -426,7 +448,6 @@
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Abstractions/IConfigurationStore.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Abstractions/InfisicalOptions.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Abstractions/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Abstractions.csproj",
-    "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Abstractions/VaultOptions.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Tests/Configuration/ConfigurationStoreReloadTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Tests/Configuration/ConfigurationStoreTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Security/ST.DotNetSolutionKit.Samples.Capabilities.Security.CredentialStore.Tests/Configuration/FeatureFlagsStoreOutageTests.cs",
