@@ -175,6 +175,28 @@
         "branch": 66.7
       },
       "templateCommit": ""
+    },
+    {
+      "run": 50596883098,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/50596883098",
+      "commit": "cb0d809a002b72c14fad03b68a46c252ae5ad74d",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-20T07:32:11Z",
+      "finished": "2026-12-20T07:35:33Z",
+      "seconds": 202,
+      "tests": {
+        "failed": 0,
+        "passed": 469,
+        "skipped": 0,
+        "total": 469
+      },
+      "coverage": {
+        "line": 70.5,
+        "branch": 67.2
+      },
+      "templateCommit": ""
     }
   ],
   "branch": "full-dev",
@@ -197,8 +219,8 @@
     ".claude/skills/scaffold-service/SKILL.md",
     ".claude/skills/self-review/SKILL.md",
     ".dockerignore",
-    ".dotskit/logs/dotskit-20261219-195243-906.jsonl",
-    ".dotskit/logs/dotskit-20261219-195254-279.jsonl",
+    ".dotskit/logs/dotskit-20261220-073015-279.jsonl",
+    ".dotskit/logs/dotskit-20261220-073029-116.jsonl",
     ".dotskit/manifest.json",
     ".dotskit/protected-files.json",
     ".editorconfig",
@@ -277,6 +299,8 @@
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/CommandAddressRegistrationTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/DomainEventScopeFilterTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/GlobalUsings.cs",
+    "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/Integration/OutboxDiagnosticsTests.cs",
+    "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/Integration/PostgresOutboxDiagnosticsTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/OutboxStatsQueryTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/PrefixedEventEndpointNameFormatterTests.cs",
     "src/capabilities/ST.DotNetSolutionKit.Samples.Capabilities.Messaging/ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ.Tests/RabbitMqConnectionHealthCheckTests.cs",
@@ -419,6 +443,7 @@
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Integration/IdempotentExecutorTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Integration/PostgresDomainEventPhasesTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Integration/PostgresIntegrationTestBaseTests.cs",
+    "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Integration/RealDbDomainEventPhasesTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Persistence/ConcurrencyConflictTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Persistence/DbContextBaseTests.cs",
     "src/common/ST.DotNetSolutionKit.Samples.Common.Tests/Persistence/EntityFrameworkRepositoryTests.cs",
