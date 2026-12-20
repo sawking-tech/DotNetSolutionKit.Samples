@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Tests.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Tests.Events;
 
 /// <summary>
 /// Cascade harvesting tests for <see cref="DomainEventPreSaveInterceptor"/>: a PreSave handler

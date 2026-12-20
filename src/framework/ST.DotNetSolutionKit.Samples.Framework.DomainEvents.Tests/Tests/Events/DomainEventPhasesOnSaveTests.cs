@@ -13,7 +13,7 @@ using ST.DotNetSolutionKit.Samples.Framework.Testing.Stubs;
 using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Tests.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Tests.Events;
 
 /// <summary>
 /// Every way a write becomes final runs the phase after it, once: a save with no transaction around it

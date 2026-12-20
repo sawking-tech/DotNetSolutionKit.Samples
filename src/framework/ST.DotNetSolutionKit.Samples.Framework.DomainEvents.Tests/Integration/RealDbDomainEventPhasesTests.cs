@@ -10,7 +10,7 @@ using ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Handlers;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 using ST.DotNetSolutionKit.Samples.Framework.Testing.Stubs;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Integration;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Integration;
 
 /// <summary>
 /// Shared real-database checks for <see cref="DbContextBase"/>, the domain event lifecycle phases,

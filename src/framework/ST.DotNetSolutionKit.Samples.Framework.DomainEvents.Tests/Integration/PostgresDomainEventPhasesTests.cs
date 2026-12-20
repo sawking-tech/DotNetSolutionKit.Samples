@@ -6,7 +6,7 @@ using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 using ST.DotNetSolutionKit.Samples.Framework.Testing.Integration;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Integration;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Integration;
 
 /// <summary>
 /// Real-database <see cref="RealDbDomainEventPhasesTests"/> fixture running on PostgreSQL.

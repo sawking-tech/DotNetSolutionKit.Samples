@@ -6,7 +6,7 @@ using ST.DotNetSolutionKit.Samples.Framework.Testing.Stubs;
 using Microsoft.Extensions.DependencyInjection;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Tests.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Tests.Events;
 
 /// <summary>
 /// One Handle method cannot serve the phase before the save and the phase after the commit: such a handler

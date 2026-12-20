@@ -9,7 +9,7 @@ using Moq;
 using Shouldly;
 using ST.DotNetSolutionKit.Samples.Framework.Testing;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Tests.Tests.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Tests.Tests.Events;
 
 [TestFixture]
 [TestOf(typeof(DomainEventDispatcher))]
