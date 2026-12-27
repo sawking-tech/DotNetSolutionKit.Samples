@@ -23,9 +23,9 @@ commit=""
 hive=()
 [ -n "${TEMPLATE_HIVE:-}" ] && hive=(--debug:custom-hive "$TEMPLATE_HIVE")
 
-# A release carries the template's package and, from 2.8, its tool's. Both are installed from the release, and the
-# tool is told the folder they sit in (DOTSKIT_TEMPLATE_PACKAGES), so nothing here asks nuget.org and nothing
-# waits for its index: the bytes are the release's, the same ones nuget.org took.
+# A release carries the template's package and, from 2.8, its tool's. The template package comes from the
+# release directly, and dotskit is built in Debug from the same tag with DOTSKIT_TEMPLATE_PACKAGES pointing
+# at that folder, so nothing here asks nuget.org, waits for its index, or trips the 48-hour cooldown.
 if gh release download "$tag" -R "$template_repo" -p '*.nupkg' -D "$work/package" 2>/dev/null; then
     dotnet new install "$work"/package/SawKing.DotsKit.Template.*.nupkg --force "${hive[@]}" \
         || dotnet new install "$work"/package/SawKing.DotNetSolutionKit.*.nupkg --force "${hive[@]}"
@@ -67,8 +67,13 @@ dotskit() {
             export DOTSKIT_TEMPLATE_SOURCE="$work/template/template"
             dotskit_tool=(dotnet "$work/tool/dotskit.dll")
         else
-            dotnet tool install SawKing.DotsKit.Tool --version "$version" --add-source "$work/package" --tool-path "$work/tool" > /dev/null
-            dotskit_tool=("$work/tool/dotskit")
+            # A Release build of dotskit strips DOTSKIT_TEMPLATE_PACKAGES (#if DEBUG) and always queries
+            # nuget.org (indexing delay + 48-hour cooldown). Build the tagged tool in Debug so samples use the
+            # GitHub Release .nupkg in DOTSKIT_TEMPLATE_PACKAGES directly, verifying its .sha256 without
+            # touching nuget.org.
+            git clone -q --depth 1 --branch "$tag" "https://github.com/$template_repo.git" "$work/template-tag"
+            dotnet build "$work/template-tag/tool/DotsKit" -c Debug -o "$work/tool" -nologo -v q > /dev/null
+            dotskit_tool=(dotnet "$work/tool/dotskit.dll")
         fi
     fi
     # new and upgrade merge by git and need a repository; init merges nothing and takes no git.

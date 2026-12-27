@@ -70,13 +70,21 @@ commit() {
 }
 
 # The solution as a team made it before dotskit: the template alone, each service added by its script.
+# Prefer the GitHub Release .nupkg so samples never wait on nuget.org indexing; fall back to nuget.org
+# only for historical tags that did not attach a package.
 hive=(--debug:custom-hive "$work/hive")
-if [ "$(printf '%s\n3.0.0\n' "$start" | sort -V | head -1)" = "3.0.0" ]; then
+if gh release download "v$start" -R "$template_repo" -p 'SawKing.DotsKit.Template.*.nupkg' -D "$work/start-pkg" 2>/dev/null \
+    || gh release download "v$start" -R "$template_repo" -p 'SawKing.DotNetSolutionKit.*.nupkg' -D "$work/start-pkg" 2>/dev/null; then
+    dotnet new install "$work"/start-pkg/*.nupkg "${hive[@]}" > /dev/null
+elif [ "$(printf '%s\n3.0.0\n' "$start" | sort -V | head -1)" = "3.0.0" ]; then
     dotnet new install "SawKing.DotsKit.Template::$start" "${hive[@]}" > /dev/null
+else
+    dotnet new install "SawKing.DotNetSolutionKit::$start" "${hive[@]}" > /dev/null
+fi
+if [ "$(printf '%s\n3.0.0\n' "$start" | sort -V | head -1)" = "3.0.0" ]; then
     dotnet new DotNetSolutionKit "${names[@]}" -S Orders --solution --github-cicd true --messaging rabbitmq:outbox --storage true --allow-scripts yes "${hive[@]}"
     dotnet new DotNetSolutionKit "${names[@]}" -S Billing --messaging rabbitmq:outbox --storage true --allow-scripts yes "${hive[@]}"
 else
-    dotnet new install "SawKing.DotNetSolutionKit::$start" "${hive[@]}" > /dev/null
     # The solution's own command: --Solution since 2.8, -M false before it. Since 2.8 a service adds itself to
     # All.sln by a command it asks to run, which --allow-scripts yes allows; a version before refuses the option.
     if [ "$(printf '%s\n2.8.0\n' "$start" | sort -V | head -1)" = "2.8.0" ]; then
