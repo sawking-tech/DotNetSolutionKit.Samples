@@ -24,57 +24,130 @@ public class ConfigurationStoreReloadTests
                 : Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>(Values));
     }
 
+    private static IEnumerable<string> Stores()
+    {
+        yield return "vault";
+    }
+
     // ReloadSeconds is 0, so no timer runs and the test calls the reload itself.
-    private static (IConfigurationRoot Configuration, ConfigurationStoreProvider Provider) Build(ChangingStore store)
+    private static (IConfigurationRoot Configuration, ConfigurationStoreProvider Provider) Build(string storeKind, ChangingStore store)
     {
         var builder = new ConfigurationBuilder();
-        builder.AddInMemoryCollection(new Dictionary<string, string?>
+        if (storeKind == "vault")
         {
-            ["Vault:Address"] = "http://vault:8200", ["Vault:Token"] = "test-do-not-use", ["Vault:ReloadSeconds"] = "0",
-        });
-        builder.AddPlatformVaultConfiguration("orders", storeFactory: _ => store);
+            builder.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Vault:Address"] = "http://vault:8200", ["Vault:Token"] = "test-do-not-use", ["Vault:ReloadSeconds"] = "0",
+            });
+            builder.AddPlatformVaultConfiguration("orders", storeFactory: _ => store);
+        }
         var configuration = builder.Build();
         return (configuration, configuration.Providers.OfType<ConfigurationStoreProvider>().Last());
     }
 
-    [Test]
-    public async Task A_value_changed_in_the_store_reaches_configuration_and_raises_the_token()
+    [TestCaseSource(nameof(Stores))]
+    public async Task A_value_changed_in_the_store_reaches_configuration_and_raises_the_token(string storeKind)
     {
         var store = new ChangingStore();
-        var (configuration, provider) = Build(store);
-        var raised = false;
-        configuration.GetReloadToken().RegisterChangeCallback(_ => raised = true, null);
+        var (configuration, provider) = Build(storeKind, store);
+        using (configuration as IDisposable)
+        {
+            var raised = false;
+            configuration.GetReloadToken().RegisterChangeCallback(_ => raised = true, null);
 
-        store.Values["Limits__PageSize"] = "100";
-        await provider.ReloadAsync();
+            store.Values["Limits__PageSize"] = "100";
+            await provider.ReloadAsync();
 
-        configuration["Limits:PageSize"].ShouldBe("100");
-        raised.ShouldBeTrue();
+            configuration["Limits:PageSize"].ShouldBe("100");
+            raised.ShouldBeTrue();
+        }
+    }
+
+    [TestCaseSource(nameof(Stores))]
+    public async Task The_same_values_raise_nothing(string storeKind)
+    {
+        var store = new ChangingStore();
+        var (configuration, provider) = Build(storeKind, store);
+        using (configuration as IDisposable)
+        {
+            var raised = false;
+            configuration.GetReloadToken().RegisterChangeCallback(_ => raised = true, null);
+
+            await provider.ReloadAsync();
+
+            raised.ShouldBeFalse();
+        }
+    }
+
+    [TestCaseSource(nameof(Stores))]
+    public async Task A_store_that_stops_answering_leaves_the_values_and_says_so(string storeKind)
+    {
+        var store = new ChangingStore();
+        var (configuration, provider) = Build(storeKind, store);
+        using (configuration as IDisposable)
+        {
+            store.Down = true;
+            await provider.ReloadAsync();
+
+            configuration["Limits:PageSize"].ShouldBe("50");
+            configuration[ConfigurationStoreProvider.ReloadErrorKey].ShouldNotBeNull().ShouldContain("the store is down");
+        }
     }
 
     [Test]
-    public async Task The_same_values_raise_nothing()
+    public async Task ReloadFromTimerAsync_swallows_unexpected_faults_and_Dispose_disposes_store_once()
     {
-        var store = new ChangingStore();
-        var (configuration, provider) = Build(store);
-        var raised = false;
-        configuration.GetReloadToken().RegisterChangeCallback(_ => raised = true, null);
+        var store = new DisposableFaultingStore();
+        using var provider = new ConfigurationStoreProvider(
+            new TestStoreOptions { ServicePath = "/orders", Optional = true, ReloadSeconds = 0 },
+            store);
 
-        await provider.ReloadAsync();
+        await Should.NotThrowAsync(() => provider.ReloadFromTimerAsync());
 
-        raised.ShouldBeFalse();
+        provider.Dispose();
+        provider.Dispose();
+
+        store.DisposeCount.ShouldBe(1);
+        await Should.NotThrowAsync(() => provider.ReloadFromTimerAsync());
     }
 
+
     [Test]
-    public async Task A_store_that_stops_answering_leaves_the_values_and_says_so()
+    public async Task VaultConfigurationStore_honours_an_already_cancelled_token()
     {
-        var store = new ChangingStore();
-        var (configuration, provider) = Build(store);
+        var store = new VaultConfigurationStore(new VaultOptions
+        {
+            Address = "http://127.0.0.1:1",
+            Token = "test-do-not-use",
+        });
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
 
-        store.Down = true;
-        await provider.ReloadAsync();
+        await Should.ThrowAsync<OperationCanceledException>(() => store.ReadAsync("orders", cts.Token));
+    }
 
-        configuration["Limits:PageSize"].ShouldBe("50");
-        configuration[ConfigurationStoreProvider.ReloadErrorKey].ShouldNotBeNull().ShouldContain("the store is down");
+    private sealed class TestStoreOptions : ConfigurationStoreOptions
+    {
+        public override string SharedPath { get; set; } = "/";
+        public override bool IsConfigured => true;
+    }
+
+    private sealed class DisposableFaultingStore : IConfigurationStore, IDisposable
+    {
+        public int DisposeCount { get; private set; }
+
+        public Task<IReadOnlyDictionary<string, string>> ReadAsync(string path, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("unexpected failure");
+
+        public void Dispose() => DisposeCount++;
+    }
+
+    private sealed class CountingStore(Action onRead) : IConfigurationStore
+    {
+        public Task<IReadOnlyDictionary<string, string>> ReadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            onRead();
+            return Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
+        }
     }
 }

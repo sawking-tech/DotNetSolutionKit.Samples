@@ -5,7 +5,8 @@ using System.Collections.Concurrent;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mssql;
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 
 namespace ST.DotNetSolutionKit.Samples.Framework.Testing;
 
@@ -72,7 +73,7 @@ public static class SqlServerTemplateManager
         catch
         {
             // Don't cache failures: let the next test retry the template.
-            Templates.TryRemove(key, out _);
+            Templates.TryRemove(new KeyValuePair<string, Lazy<Task<SqlServerTemplate>>>(key, lazy));
             throw;
         }
     }
@@ -164,6 +165,7 @@ public abstract class SqlServerIntegrationTestBase<TService, TDbContext>
             if (sp.GetService<DomainEventPreSaveInterceptor>() != null)
                 opts.ApplyDomainEventInterceptors(sp);
         });
+        Services.AddSqlServerPersistence<TDbContext>();
         configure?.Invoke(Services);
     }
 
@@ -211,6 +213,23 @@ public abstract class SqlServerIntegrationTestBase<TService, TDbContext>
 
     public override Task EnsureDatabaseDeletedAsync() => Task.CompletedTask;
 
+    public override void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        try
+        {
+            ClearTestConnectionPool();
+            TryDropDatabaseAsync(_adminConnStr, _testDbName).GetAwaiter().GetResult();
+        }
+        finally
+        {
+            ReleaseSlot();
+            base.Dispose();
+        }
+    }
+
     public override async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -218,28 +237,35 @@ public abstract class SqlServerIntegrationTestBase<TService, TDbContext>
 
         try
         {
-            try
-            {
-                using var pooled = new SqlConnection(_testConnStr);
-                SqlConnection.ClearPool(pooled);
-            }
-            catch
-            {
-                // Clearing the pool is a best-effort cleanup.
-            }
-
+            ClearTestConnectionPool();
             await TryDropDatabaseAsync(_adminConnStr, _testDbName);
         }
         finally
         {
-            if (_slotAcquired)
-            {
-                try
-                { SqlServerDbThrottle.DbSlot.Release(); }
-                catch (SemaphoreFullException) { /* already released */ }
-            }
-
+            ReleaseSlot();
             await base.DisposeAsync();
+        }
+    }
+
+    private void ReleaseSlot()
+    {
+        if (!_slotAcquired)
+            return;
+        try
+        { SqlServerDbThrottle.DbSlot.Release(); }
+        catch (SemaphoreFullException) { /* already released */ }
+    }
+
+    private void ClearTestConnectionPool()
+    {
+        try
+        {
+            using var pooled = new SqlConnection(_testConnStr);
+            SqlConnection.ClearPool(pooled);
+        }
+        catch
+        {
+            // Clearing the pool is a best-effort cleanup.
         }
     }
 

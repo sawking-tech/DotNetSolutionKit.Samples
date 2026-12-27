@@ -1,5 +1,4 @@
 using ST.DotNetSolutionKit.Samples.Common.Web.Setup;
-using ST.DotNetSolutionKit.Samples.Framework.OpenApi;
 
 namespace ST.DotNetSolutionKit.Samples.Billing.API.Setup;
 

@@ -2,39 +2,46 @@ using Hangfire;
 using Hangfire.SqlServer;
 using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Mssql;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
 
 namespace ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire;
 
-// Hangfire, with its storage in the service's own schema of the solution's database. Hangfire keeps a
-// storage package per database, so this wiring and the database provider switch in Common are the two
-// places that know which database the solution uses.
+// Hangfire, with its storage and schema guard in the service's own schema of the solution's database.
+// Hangfire keeps a storage package per database, so this wiring and each service's Infrastructure
+// composition know which database the solution uses.
 public static class DependencyInjection
 {
-    // "Hangfire" in ASCII: one key for every service of the database.
-    private const long HangfireInstallLockKey = 0x48616E6766697265;
-
     /// <summary>Register Hangfire, its storage in the service's schema, and the job filters.</summary>
     /// <param name="serviceName">The service that owns the schema, named in the guard's message.</param>
     /// <param name="schemaName">The schema of the job storage, the service's own name and a suffix.</param>
+    /// <param name="applyMigrationsOnStartup">
+    /// When <c>true</c> (default), ensures schema ownership with DDL and installs Hangfire storage objects.
+    /// When <c>false</c>, runs a read-only ownership check and disables Hangfire automatic schema preparation.
+    /// </param>
+    /// <param name="migrationConnectionString">
+    /// Optional separate connection string used for schema guard DDL and Hangfire object installation when
+    /// <paramref name="applyMigrationsOnStartup"/> is <c>true</c>.
+    /// </param>
     public static IServiceCollection AddHangfireJobs(
         this IServiceCollection services,
         string connectionString,
         string serviceName,
-        string schemaName)
+        string schemaName,
+        bool applyMigrationsOnStartup = true,
+        string? migrationConnectionString = null)
     {
-        // Guard for Hangfire Schema
-        DatabaseProvider.EnsureExclusiveSchema(connectionString, schemaName, serviceName);
+        var hasSeparateMigrationConnection = !string.IsNullOrWhiteSpace(migrationConnectionString)
+            && !string.Equals(migrationConnectionString, connectionString, StringComparison.Ordinal);
+        var schemaConnectionString = applyMigrationsOnStartup && hasSeparateMigrationConnection
+            ? migrationConnectionString!
+            : connectionString;
 
-        // Hangfire.SqlServer installs its tables in a transaction that deadlocks with another service
-        // installing into the same database at the same moment, and gives up after three attempts, leaving
-        // the service without a job server. The installs take turns under one lock for the whole database.
-        var installLock = new SqlServerMigrationLock();
-        using (var connection = installLock.Connect(connectionString))
+        if (applyMigrationsOnStartup)
         {
-            installLock.Acquire(connection, HangfireInstallLockKey);
-            SqlServerObjectsInstaller.Install(connection, schemaName);
-            installLock.Release(connection, HangfireInstallLockKey);
+            HangfireSchemaInitializer.EnsureSchemaInstalled(schemaConnectionString, serviceName, schemaName);
+        }
+        else
+        {
+            SqlServerPersistence.EnsureExclusiveSchema(connectionString, schemaName, serviceName, allowDdl: false);
         }
 
         services.AddHangfire(config =>
@@ -46,7 +53,7 @@ public static class DependencyInjection
             config.UseSqlServerStorage(connectionString, new SqlServerStorageOptions
             {
                 SchemaName = schemaName,
-                // Installed above, under the lock.
+                // Installed above, under the lock, or ahead of time via --migrate-only.
                 PrepareSchemaIfNecessary = false
             });
         });
