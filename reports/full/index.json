@@ -2,21 +2,13 @@
   {
     "version": "v3.0.0",
     "file": "v3.0.0.json",
-    "runs": 11,
+    "runs": 12,
     "last": {
-      "conclusion": "success",
-      "started": "2026-12-27T15:18:13Z",
-      "tests": {
-        "failed": 0,
-        "passed": 433,
-        "skipped": 0,
-        "total": 433
-      },
-      "coverage": {
-        "line": 85.2,
-        "branch": 68.7
-      },
-      "seconds": 152
+      "conclusion": "failure",
+      "started": "2026-12-27T15:25:32Z",
+      "tests": null,
+      "coverage": null,
+      "seconds": 57
     }
   },
   {
