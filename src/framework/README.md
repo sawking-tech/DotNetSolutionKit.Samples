@@ -1,0 +1,41 @@
+# Framework
+
+The systems of work the template brings, always on and used as they are — the candidates for a
+package of their own. A namespace names its kind: `ST.DotNetSolutionKit.Samples.Framework.*`, the way
+`ST.DotNetSolutionKit.Samples.Capabilities.*` names a capability.
+
+- `ST.DotNetSolutionKit.Samples.Framework.DomainEvents` — the detachable seam of the three-phase
+  domain events (ADR-001): the handler interfaces of the phases, the dispatcher and the event
+  storage interface. The EF Core pipeline that dispatches the phases (the interceptors in
+  `Common.Infrastructure/Persistence/EntityFramework/Events`) and the domain event primitives
+  (`IDomainEvent`, `IHasDomainEvents`, `EventfulEntity`, `AggregateRoot` in `Common`) stay where
+  they are entangled with the `DbContext` pipeline and the core execution context; see the project
+  Readme.
+- `ST.DotNetSolutionKit.Samples.Framework.Auth` — authentication and authorization: the JWT bearer and
+  the API key, the token cookies with their CSRF contract, and the permission check a controller
+  declares.
+- `ST.DotNetSolutionKit.Samples.Framework.Observability` — the correlation identifier: the ambient
+  value carried across a request, a job and a bus message, the header that carries it between
+  services, and the middleware that reads or creates it per request. The logging configuration
+  stays with the team in Common; see the project Readme.
+- `ST.DotNetSolutionKit.Samples.Framework.OpenApi` — the Swagger stack: the versioned documents, the
+  filters, the gateway page and the schema dump the contract check reads.
+- `ST.DotNetSolutionKit.Samples.Framework.Validation` — the FluentValidation wiring: the validators of
+  the service's assembly run before a handler, and a bad request answers in the common shape.
+- `ST.DotNetSolutionKit.Samples.Framework.FeatureFlags`, with `--FeatureFlags` — the platform feature
+  flags: the shared `features.json` catalogue and the Microsoft.FeatureManagement wiring.
+- `ST.DotNetSolutionKit.Samples.Framework.Audit`, with `--Audit` — the audit journal: the interceptor
+  that writes an entry into the outbox in the same transaction as the change, the recorder for what
+  bypasses the change tracker, the redaction, the two ports, and the verifiers a service's tests hold
+  its entities to their markers with; see the project Readme.
+- `ST.DotNetSolutionKit.Samples.Framework.Testing` — the portable testing harness (ADR-005): the
+  execution contexts, the domain event test wiring, stubs and code rules. Helpers tied to an
+  external system (the PostgreSQL and SQL Server test databases) stay in
+  `ST.DotNetSolutionKit.Samples.Common.Testing`; see the project Readme.
+
+Every module has the same skeleton: its directory, the project named after it, `.Tests` when there
+is something to test, a `README.md` when it owns a mechanism, and the versions it needs in
+`src/package-versions/<module>.props`. Two are behind a flag: `FeatureFlags`, which a service takes
+with `--FeatureFlags`, and `Audit`, which it takes with `--Audit` and `--Messaging rabbitmq:outbox`.
+Both are a project a service references only with the flag. Everything else here is referenced by
+every generated service, as it references the Common projects.
