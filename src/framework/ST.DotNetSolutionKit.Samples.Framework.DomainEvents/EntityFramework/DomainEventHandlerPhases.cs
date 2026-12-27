@@ -1,6 +1,6 @@
 using ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Handlers;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 
 /// <summary>
 /// Refuses, at registration, a handler that would run in two phases through one method.
