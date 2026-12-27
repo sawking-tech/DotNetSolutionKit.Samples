@@ -41,7 +41,9 @@ jobs:
       # No version here: the point is the SDK the runner brings, whatever it is.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: The environment under test
         run: |
