@@ -249,9 +249,9 @@
       "conclusion": "failure",
       "event": "workflow_dispatch",
       "workflow": "Regenerate",
-      "started": "2026-12-27T15:25:32Z",
-      "finished": "2026-12-27T15:26:29Z",
-      "seconds": 57,
+      "started": "2026-12-27T15:37:49Z",
+      "finished": "2026-12-27T15:38:32Z",
+      "seconds": 43,
       "tests": null,
       "coverage": null,
       "templateCommit": "1e5cbc28e38ad9f5f37c9ca9d86d3d6bd645c2bb"
