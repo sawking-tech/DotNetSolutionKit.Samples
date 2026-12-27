@@ -71,16 +71,22 @@ commit() {
 
 # The solution as a team made it before dotskit: the template alone, each service added by its script.
 hive=(--debug:custom-hive "$work/hive")
-dotnet new install "SawKing.DotNetSolutionKit::$start" "${hive[@]}" > /dev/null
-# The solution's own command: --Solution since 2.8, -M false before it. Since 2.8 a service adds itself to
-# All.sln by a command it asks to run, which --allow-scripts yes allows; a version before refuses the option.
-if [ "$(printf '%s\n2.8.0\n' "$start" | sort -V | head -1)" = "2.8.0" ]; then
-    whole=(--Solution) scripts=(--allow-scripts yes)
+if [ "$(printf '%s\n3.0.0\n' "$start" | sort -V | head -1)" = "3.0.0" ]; then
+    dotnet new install "SawKing.DotsKit.Template::$start" "${hive[@]}" > /dev/null
+    dotnet new DotNetSolutionKit "${names[@]}" -S Orders --solution --github-cicd true --messaging rabbitmq:outbox --storage true --allow-scripts yes "${hive[@]}"
+    dotnet new DotNetSolutionKit "${names[@]}" -S Billing --messaging rabbitmq:outbox --storage true --allow-scripts yes "${hive[@]}"
 else
-    whole=(-M false) scripts=()
+    dotnet new install "SawKing.DotNetSolutionKit::$start" "${hive[@]}" > /dev/null
+    # The solution's own command: --Solution since 2.8, -M false before it. Since 2.8 a service adds itself to
+    # All.sln by a command it asks to run, which --allow-scripts yes allows; a version before refuses the option.
+    if [ "$(printf '%s\n2.8.0\n' "$start" | sort -V | head -1)" = "2.8.0" ]; then
+        whole=(--Solution) scripts=(--allow-scripts yes)
+    else
+        whole=(-M false) scripts=()
+    fi
+    dotnet new DotNetSolutionKit "${names[@]}" -S Orders "${whole[@]}" --GitHubCiCd true --Messaging outbox --Storage true "${scripts[@]}" "${hive[@]}"
+    dotnet new DotNetSolutionKit "${names[@]}" -S Billing --Messaging outbox --Storage true "${scripts[@]}" "${hive[@]}"
 fi
-dotnet new DotNetSolutionKit "${names[@]}" -S Orders "${whole[@]}" --GitHubCiCd true --Messaging outbox --Storage true "${scripts[@]}" "${hive[@]}"
-dotnet new DotNetSolutionKit "${names[@]}" -S Billing --Messaging outbox --Storage true "${scripts[@]}" "${hive[@]}"
 # Before 2.8 a service joined All.sln by manual-add-projects.sh; since, it adds itself, and there is no
 # script. The script of a release before 2.8 calls dotnet sln add bare, and an SDK 8.0.428+ add pulls the
 # project's references in without the service's folder, so the next add of that service fails on the name
