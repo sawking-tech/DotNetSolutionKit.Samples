@@ -2,10 +2,10 @@
   {
     "version": "4.1.0-alpha.1",
     "file": "4.1.0-alpha.1.json",
-    "runs": 1,
+    "runs": 2,
     "last": {
       "conclusion": "success",
-      "started": "2026-12-27T17:35:37Z",
+      "started": "2026-12-27T18:37:05Z",
       "tests": {
         "failed": 0,
         "passed": 658,
@@ -16,7 +16,7 @@
         "line": 74.6,
         "branch": 70.6
       },
-      "seconds": 211
+      "seconds": 175
     }
   },
   {
