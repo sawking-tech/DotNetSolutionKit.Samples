@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 
 namespace ST.DotNetSolutionKit.Samples.Framework.Testing;
 
@@ -96,7 +97,11 @@ public class TestExecutionContext : IDisposable, IAsyncDisposable
             return (T)instance;
 
         if (_instanceFactories.TryGetValue(type, out var factory))
-            return (T)factory();
+        {
+            var created = (T)factory();
+            _cachedInstances[type] = created;
+            return created;
+        }
 
         return GetServiceProvider().GetRequiredService<T>();
     }
@@ -154,7 +159,7 @@ public class TestExecutionContext : IDisposable, IAsyncDisposable
         execute(service);
     }
 
-    public void Dispose()
+    public virtual void Dispose()
     {
         if (!_disposed)
         {
@@ -257,11 +262,37 @@ public class ServiceDbTestExecutionContext<TService, TDbContext> : DbTestExecuti
             });
     }
 
-    public TResult Act<TResult>(Func<TService, TResult> act, Action<IServiceProvider>? configure = null) =>
-        Execute(act, configure);
+    public TResult Act<TResult>(Func<TService, TResult> act, Action<IServiceProvider>? configure = null)
+    {
+        IServiceProvider? scopeSp = null;
+        return Execute<TService, TResult>(
+            svc =>
+            {
+                using (DomainEventScopeContext.Use(scopeSp!))
+                    return act(svc);
+            },
+            configure: sp =>
+            {
+                scopeSp = sp;
+                configure?.Invoke(sp);
+            });
+    }
 
-    public void Act(Action<TService> act, Action<IServiceProvider>? configure = null) =>
-        Execute(act, configure);
+    public void Act(Action<TService> act, Action<IServiceProvider>? configure = null)
+    {
+        IServiceProvider? scopeSp = null;
+        Execute<TService>(
+            svc =>
+            {
+                using (DomainEventScopeContext.Use(scopeSp!))
+                    act(svc);
+            },
+            configure: sp =>
+            {
+                scopeSp = sp;
+                configure?.Invoke(sp);
+            });
+    }
 }
 
 /// <summary>

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence;
 
 namespace ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ;
 
@@ -11,6 +12,16 @@ public interface IRabbitMqSettings
     /// RabbitMQ server hostname or IP address.
     /// </summary>
     string Host { get; }
+
+    /// <summary>
+    /// RabbitMQ server AMQP port.
+    /// </summary>
+    ushort Port { get; }
+
+    /// <summary>
+    /// RabbitMQ virtual host.
+    /// </summary>
+    string VirtualHost { get; }
 
     /// <summary>
     /// Username for RabbitMQ authentication.
@@ -42,6 +53,19 @@ public interface IRabbitMqSettings
     /// Additional delay in seconds added to each subsequent retry attempt.
     /// </summary>
     int RetryIntervalIncrementSeconds { get; }
+
+    /// <summary>
+    /// Maximum number of messages processed concurrently per receive endpoint (MassTransit
+    /// bus-level <c>UseConcurrencyLimit</c>, not a process-wide sum across all endpoints).
+    /// When null, resolved from <c>Database:Pool:Topology</c> (8 shared, 32 dedicated).
+    /// </summary>
+    int? ConcurrentMessageLimit { get; }
+
+    /// <summary>
+    /// Optional RabbitMQ prefetch count applied to receive endpoints.
+    /// When null, MassTransit uses its default prefetch count.
+    /// </summary>
+    int? PrefetchCount { get; }
 }
 
 /// <summary>
@@ -51,10 +75,22 @@ public class RabbitMqSettings : IRabbitMqSettings
 {
     public const string SectionName = "RabbitMq";
 
+    /// <summary>Default concurrent message limit in <see cref="DatabaseTopology.Shared"/> DB topology.</summary>
+    public const int SharedConcurrentMessageLimit = 8;
+
+    /// <summary>Default concurrent message limit in <see cref="DatabaseTopology.Dedicated"/> DB topology.</summary>
+    public const int DedicatedConcurrentMessageLimit = 32;
+
     public bool Enabled { get; set; }
 
     [Required]
     public string Host { get; set; } = "localhost";
+
+    [Range(1, 65535)]
+    public ushort Port { get; set; } = 5672;
+
+    [Required]
+    public string VirtualHost { get; set; } = "/";
 
     [Required]
     public string UserName { get; set; } = "guest";
@@ -72,4 +108,20 @@ public class RabbitMqSettings : IRabbitMqSettings
 
     [Range(1, 60)]
     public int RetryIntervalIncrementSeconds { get; set; } = 2;
+
+    /// <inheritdoc />
+    [Range(1, 256)]
+    public int? ConcurrentMessageLimit { get; set; }
+
+    /// <inheritdoc />
+    [Range(1, 1000)]
+    public int? PrefetchCount { get; set; }
+
+    /// <summary>
+    /// Resolves effective concurrent message limit from an explicit override or database topology.
+    /// </summary>
+    public static int ResolveConcurrentMessageLimit(int? configured, DatabaseTopology topology) =>
+        configured ?? (topology == DatabaseTopology.Dedicated
+            ? DedicatedConcurrentMessageLimit
+            : SharedConcurrentMessageLimit);
 }

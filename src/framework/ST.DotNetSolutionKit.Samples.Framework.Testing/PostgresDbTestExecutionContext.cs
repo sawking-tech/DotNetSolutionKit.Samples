@@ -4,7 +4,8 @@ using ST.DotNetSolutionKit.Samples.Framework.Testing;
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Postgres;
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 using Npgsql;
 
 namespace ST.DotNetSolutionKit.Samples.Framework.Testing;
@@ -98,7 +99,7 @@ public static class PostgresTemplateManager
         catch
         {
             // Don't cache failures — let the next test retry template creation.
-            Templates.TryRemove(key, out _);
+            Templates.TryRemove(new KeyValuePair<string, Lazy<Task<string>>>(key, lazy));
             throw;
         }
     }
@@ -197,6 +198,7 @@ public abstract class PostgresIntegrationTestBase<TService, TDbContext>
             if (sp.GetService<DomainEventPreSaveInterceptor>() != null)
                 opts.ApplyDomainEventInterceptors(sp);
         });
+        Services.AddPostgresPersistence<TDbContext>();
         configure?.Invoke(Services);
     }
 
@@ -291,6 +293,22 @@ public abstract class PostgresIntegrationTestBase<TService, TDbContext>
     public override Task EnsureDatabaseCreatedAsync() => Task.CompletedTask;
 
     public override Task EnsureDatabaseDeletedAsync() => Task.CompletedTask;
+
+    public override void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        try
+        {
+            DropTestDatabaseAsync().GetAwaiter().GetResult();
+        }
+        finally
+        {
+            ReleaseSlot();
+            base.Dispose();
+        }
+    }
 
     public override async ValueTask DisposeAsync()
     {

@@ -1,7 +1,7 @@
 using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
 using ST.DotNetSolutionKit.Samples.Common.Contracts.Health;
 using ST.DotNetSolutionKit.Samples.Common.Web.Health;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
+using ST.DotNetSolutionKit.Samples.Billing.Infrastructure;
 using ST.DotNetSolutionKit.Samples.Billing.Infrastructure.EntityFramework;
 
 namespace ST.DotNetSolutionKit.Samples.Billing.API.Setup;
@@ -22,7 +22,7 @@ internal static class HealthChecks
             checks.AddHangfire(options => options.MinimumAvailableServers = 1, name: "hangfire", tags: [HealthConstants.ReadyTag]);
 
         if (switches.Database)
-            checks.AddDbContextCheck<BillingDbContext>(name: DatabaseProvider.Name, tags: [HealthConstants.ReadyTag]);
+            checks.AddDbContextCheck<BillingDbContext>(name: DependencyInjection.DatabaseProviderName, tags: [HealthConstants.ReadyTag]);
 
         return builder;
     }

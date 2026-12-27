@@ -29,6 +29,10 @@ internal static class ApplicationConfiguration
         // when it delivers through the outbox.
         builder.AddDependencyOverrides(busNeedsDatabase: true);
 
+        // A migrate-only run captures whether Hangfire was enabled, then disables background workers,
+        // the bus and unrelated stores so a migration job needs only database access.
+        builder.AddMigrateOnlyOverrides(args);
+
         return builder;
     }
 }
