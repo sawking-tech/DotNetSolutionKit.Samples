@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <!-- The template version this service was generated from; Directory.Build.props checks its major -->
-        <DotNetSolutionKitServiceVersion>3.0.0</DotNetSolutionKitServiceVersion>
+        <DotNetSolutionKitServiceVersion>source</DotNetSolutionKitServiceVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
