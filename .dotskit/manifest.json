@@ -38,7 +38,7 @@
     "--GitHubCiCd",
     "true",
     "--FeatureFlags",
-    "false",
+    "true",
     "--HierarchyRules",
     "false",
     "--CodeStyle",
@@ -84,6 +84,8 @@
       "--Messaging",
       "rabbitmq:outbox",
       "--Storage",
+      "true",
+      "--FeatureFlags",
       "true"
     ],
     [
