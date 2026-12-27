@@ -1,16 +1,20 @@
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence;
 using ST.DotNetSolutionKit.Samples.Common.Application.Configuration;
 using ST.DotNetSolutionKit.Samples.Common.Domain.Persistence;
 using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Configuration;
 using ST.DotNetSolutionKit.Samples.Capabilities.Messaging.RabbitMQ;
 using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework;
 using ST.DotNetSolutionKit.Samples.Capabilities.Background.Hangfire;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence;
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.Postgres;
 using ST.DotNetSolutionKit.Samples.Capabilities.Analytics.ClickHouse;
 using ST.DotNetSolutionKit.Samples.Capabilities.Persistence.S3;
 using ST.DotNetSolutionKit.Samples.Billing.Application;
@@ -20,11 +24,25 @@ using ST.DotNetSolutionKit.Samples.Billing.Infrastructure.EntityFramework.DataSe
 namespace ST.DotNetSolutionKit.Samples.Billing.Infrastructure;
 
 /// <summary>
+/// Resolved migration execution settings for startup initialization and <c>--migrate-only</c>.
+/// </summary>
+public sealed record DatabaseMigrationPlan(
+    bool ApplyOnStartup,
+    bool VerifyApplied,
+    bool SeedOnStartup,
+    string ServiceName,
+    string? MigrationConnectionString,
+    string? HangfireMigrationConnectionString);
+
+/// <summary>
 /// Extensions for registering infrastructure services in DI container.
 /// </summary>
 [SuppressMessage("ReSharper", "UnusedMethodReturnValue.Local")]
 public static partial class DependencyInjection
 {
+    /// <summary>The name of the configured database provider, used by health checks and logs.</summary>
+    public const string DatabaseProviderName = PostgresPersistence.ProviderName;
+
     /// <summary>
     /// Register infrastructure services.
     /// </summary>
@@ -33,22 +51,76 @@ public static partial class DependencyInjection
     {
         // What this run uses: Database, HangfireSettings and RabbitMq each have an Enabled switch.
         var switches = DependencySwitches.Read(configuration);
+        var migrateOnly = MigrateOnlyMode.IsActive(configuration);
+
+        services.AddOptions<DatabaseMigrationOptions>()
+            .BindConfiguration(DatabaseMigrationOptions.SectionName);
+        var migrations = configuration
+            .GetSection(DatabaseMigrationOptions.SectionName)
+            .Get<DatabaseMigrationOptions>() ?? new DatabaseMigrationOptions();
+        var effectiveApplyOnStartup = migrateOnly || migrations.ApplyOnStartup;
 
         // Database
+        string rawConnectionString = string.Empty;
         string connectionString;
+        string? migrationConnectionString = null;
+        string? hangfireMigrationConnectionString = null;
+        string migrationRawConnectionString = string.Empty;
+        string serviceName = typeof(DomainMarker).Namespace!;
+        ResolvedDatabasePoolOptions? resolvedPool = null;
         if (switches.Database)
         {
-            connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
-            if (string.IsNullOrEmpty(connectionString))
+            rawConnectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+            if (string.IsNullOrEmpty(rawConnectionString) && migrateOnly && !string.IsNullOrWhiteSpace(migrations.ConnectionString))
+                rawConnectionString = migrations.ConnectionString;
+            if (string.IsNullOrEmpty(rawConnectionString))
                 throw new InvalidOperationException(
                     "Connection string 'DefaultConnection' not found. Set ConnectionStrings__DefaultConnection, " +
                     $"or run without a database: {DependencySwitches.DatabaseKey}=false.");
 
-            // Unique name for this microservice (used for schema ownership)
-            var serviceName = typeof(DomainMarker).Namespace!;
+            services.AddOptions<DatabasePoolOptions>()
+                .BindConfiguration(DatabasePoolOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+            services.AddSingleton(sp => sp.GetRequiredService<IOptions<DatabasePoolOptions>>().Value.Resolve());
+
+            var poolOptions = configuration
+                .GetSection(DatabasePoolOptions.SectionName)
+                .Get<DatabasePoolOptions>() ?? new DatabasePoolOptions();
+            Validator.ValidateObject(poolOptions, new ValidationContext(poolOptions), validateAllProperties: true);
+            resolvedPool = poolOptions.Resolve();
+
+            DatabasePoolMetrics.RecordConfiguredMaxPoolSize(
+                serviceName, resolvedPool.Topology, resolvedPool.MaxPoolSize);
+
+            migrationRawConnectionString = migrations.ResolveConnectionString(rawConnectionString);
+            // One-shot startup migration connections keep MinPoolSize=0 so a separate ApplicationName
+            // pool never pins idle connections for the lifetime of the process.
+            var oneShotMigrationPool = resolvedPool with
+            {
+                MinPoolSize = 0,
+                MaxPoolSize = Math.Min(resolvedPool.MaxPoolSize, 4),
+            };
+            connectionString = PostgresPersistence.ApplyPoolOptions(rawConnectionString, resolvedPool, serviceName);
+            if (effectiveApplyOnStartup)
+            {
+                migrationConnectionString = PostgresPersistence.ApplyPoolOptions(
+                    migrationRawConnectionString, oneShotMigrationPool, $"{serviceName}.migrations");
+            }
 
             // 1. Guard for Main Database Schema
-            DatabaseProvider.EnsureExclusiveSchema(connectionString, BillingDbContext.DefaultSchemaName, serviceName);
+            PostgresPersistence.EnsureExclusiveSchema(
+                effectiveApplyOnStartup ? migrationConnectionString! : connectionString,
+                BillingDbContext.DefaultSchemaName,
+                serviceName,
+                resolvedPool,
+                allowDdl: effectiveApplyOnStartup);
+
+            services.AddSingleton(sp => new DatabaseBackpressureInterceptor(
+                sp.GetServices<IDbErrorClassifier>(),
+                DatabaseProviderName,
+                serviceName,
+                resolvedPool.RetryAfterSeconds));
         }
         else
         {
@@ -65,8 +137,10 @@ public static partial class DependencyInjection
         // are not re-attached to a context handed back by the pool, and they would quietly do nothing.
         services.AddDbContext<BillingDbContext>((sp, options) =>
         {
-            options.UseDatabase(connectionString, BillingDbContext.DefaultSchemaName);
-            if (!switches.Database)
+            options.UsePostgresDatabase(connectionString, BillingDbContext.DefaultSchemaName);
+            if (switches.Database)
+                options.AddInterceptors(sp.GetRequiredService<DatabaseBackpressureInterceptor>());
+            else
                 options.UseSwitchedOffDatabase();
             options.ApplyDomainEventInterceptors(sp);
         });
@@ -80,9 +154,19 @@ public static partial class DependencyInjection
 
         // Repositories
 
-        // Specifications: case-insensitive search; readable numbers from a sequence, taken before the
-        // entity is created
-        services.AddDatabaseQueries<BillingDbContext>();
+        // Database provider services: error classification, migration lock, outbox stats dialect,
+        // case-insensitive search and short-id sequence generator
+        services.AddPostgresPersistence<BillingDbContext>();
+        if (switches.Database)
+            services.AddPostgresPoolAdvisor(connectionString);
+        if (switches.Database)
+        {
+            services.AddSingleton<IHostedService>(sp => new DatabasePoolStartupCheck(
+                sp.GetRequiredService<IDatabasePoolAdvisor>(),
+                sp.GetRequiredService<IOptions<DatabasePoolOptions>>(),
+                serviceName,
+                sp.GetRequiredService<ILogger<DatabasePoolStartupCheck>>()));
+        }
 
         // ClickHouse, the ClickHouse section: connections, the schema check, readiness
         services.AddClickHouse(configuration);
@@ -95,14 +179,62 @@ public static partial class DependencyInjection
 
         // Background jobs, with their settings validated only when the job server runs. Off together
         // with the database: the database is their storage.
-        if (switches.Jobs)
+        var installHangfireInMigrateOnly = migrateOnly && MigrateOnlyMode.ShouldInstallHangfireSchema(configuration);
+        if (resolvedPool is not null && (switches.Jobs || installHangfireInMigrateOnly))
         {
-            services.AddValidatedOptions<IHangfireSettings, HangfireSettings>(HangfireSettings.SectionName);
-            services.AddHangfireJobs(
-                connectionString,
-                typeof(DomainMarker).Namespace!,
-                $"{BillingDbContext.DefaultSchemaName}_hangfire");
+            var effectiveTopology = resolvedPool.Topology;
+            var configuredWorkers = configuration
+                .GetSection(HangfireSettings.SectionName)
+                .Get<HangfireSettings>()?.WorkerCount;
+            var effectiveWorkers = HangfireSettings.ResolveWorkerCount(configuredWorkers, effectiveTopology);
+            var hangfireMaxPool = HangfireSettings.ComputeMaxPoolSize(resolvedPool.MaxPoolSize, effectiveWorkers);
+            var hangfirePool = resolvedPool with
+            {
+                MaxPoolSize = hangfireMaxPool,
+                MinPoolSize = Math.Min(resolvedPool.MinPoolSize, hangfireMaxPool),
+            };
+
+            var hangfireOneShotPool = hangfirePool with
+            {
+                MinPoolSize = 0,
+                MaxPoolSize = Math.Min(hangfirePool.MaxPoolSize, 4),
+            };
+
+            if (installHangfireInMigrateOnly)
+            {
+                hangfireMigrationConnectionString = PostgresPersistence.ApplyPoolOptions(
+                    migrationRawConnectionString, hangfireOneShotPool, $"{serviceName}.hangfire.migrations");
+            }
+            else if (switches.Jobs)
+            {
+                services.AddValidatedOptions<IHangfireSettings, HangfireSettings>(HangfireSettings.SectionName);
+                services.PostConfigure<HangfireSettings>(settings =>
+                    settings.WorkerCount ??= HangfireSettings.DefaultWorkerCount(effectiveTopology));
+
+                var hangfireConnectionString = PostgresPersistence.ApplyPoolOptions(
+                    rawConnectionString, hangfirePool, $"{serviceName}.hangfire");
+                string? hangfireStartupMigrationConn = migrations.ApplyOnStartup
+                    && !string.IsNullOrWhiteSpace(migrations.ConnectionString)
+                    ? PostgresPersistence.ApplyPoolOptions(
+                        migrationRawConnectionString, hangfireOneShotPool, $"{serviceName}.hangfire.migrations")
+                    : null;
+
+                services.AddHangfireJobs(
+                    hangfireConnectionString,
+                    serviceName,
+                    $"{BillingDbContext.DefaultSchemaName}_hangfire",
+                    applyMigrationsOnStartup: migrations.ApplyOnStartup,
+                    migrationConnectionString: hangfireStartupMigrationConn);
+            }
         }
+
+        services.AddSingleton(new DatabaseMigrationPlan(
+            migrations.ApplyOnStartup,
+            migrations.VerifyApplied,
+            migrations.SeedOnStartup,
+            serviceName,
+            effectiveApplyOnStartup ? migrationConnectionString : null,
+            hangfireMigrationConnectionString));
 
         // Data Seeding
         services.AddScoped<DataSeeder>();

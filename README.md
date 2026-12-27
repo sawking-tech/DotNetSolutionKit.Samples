@@ -4,7 +4,7 @@ Every flag: the bus with an outbox, Infisical, feature flags, the API diff, acce
 
 [![CI of full by day](reports/full/ci.svg)](https://dotskit.sawking.tech/samples.html#full)
 
-Generated from [DotNetSolutionKit v3.0.0](https://github.com/sawking-tech/DotNetSolutionKit/releases/tag/v3.0.0) with:
+Generated from [DotNetSolutionKit v4.0.0](https://github.com/sawking-tech/DotNetSolutionKit/releases/tag/v4.0.0) with:
 
 ```bash
 dotnet new DotNetSolutionKit -N ST -P DotNetSolutionKit.Samples -S Orders --solution --github-cicd true --messaging rabbitmq:outbox -I true --diff-api true --feature-flags true --hierarchy-rules true --storage true --clickhouse true --mongodb true --allow-scripts yes --code-style true

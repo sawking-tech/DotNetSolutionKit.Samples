@@ -1,6 +1,6 @@
 {
   "_comment_template": "The version of DotNetSolutionKit the solution is generated with; dotskit upgrade moves it to the tool\u0027s",
-  "template": "3.0.0",
+  "template": "4.0.0",
   "_comment_solution": "The template\u0027s arguments of Common and the root: the names, the database, the deployment, the flags the services share",
   "solution": [
     "--NamespaceRoot",
@@ -68,7 +68,7 @@
       "--Vault",
       "false",
       "--HttpPort",
-      "5536",
+      "5871",
       "--DiffApi",
       "true",
       "--FeatureFlags",
@@ -80,7 +80,7 @@
       "--ServiceNameOrCustom",
       "Billing",
       "--HttpPort",
-      "5770",
+      "5874",
       "--Messaging",
       "rabbitmq:outbox",
       "--Storage",

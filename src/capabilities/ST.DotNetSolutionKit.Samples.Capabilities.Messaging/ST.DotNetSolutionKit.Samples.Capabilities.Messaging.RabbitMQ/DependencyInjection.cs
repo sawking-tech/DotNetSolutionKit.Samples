@@ -5,6 +5,7 @@ using ST.DotNetSolutionKit.Samples.Common.Application.Messaging;
 using ST.DotNetSolutionKit.Samples.Common.Contracts;
 using ST.DotNetSolutionKit.Samples.Common.Contracts.Health;
 using ST.DotNetSolutionKit.Samples.Common.Domain.Messaging;
+using ST.DotNetSolutionKit.Samples.Capabilities.Persistence;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -94,9 +95,9 @@ public static class DependencyInjection
         services.AddScoped<IMessageBus, MassTransitMessageBus>();
 
         // MassTransit's own check sees only receive endpoints; this one sees the broker.
-        services.AddHealthChecks().AddCheck(
+        services.AddSingleton(_ => new RabbitMqConnectionHealthCheck(settings));
+        services.AddHealthChecks().AddCheck<RabbitMqConnectionHealthCheck>(
             "rabbitmq",
-            new RabbitMqConnectionHealthCheck(settings),
             tags: [HealthConstants.ReadyTag]);
 
         // Diagnostic state + announcers — registered unconditionally so DI shape is stable.
@@ -110,7 +111,10 @@ public static class DependencyInjection
             services.AddSingleton(typeof(IHostedService),
                 typeof(OutboxStartupAnnouncer<>).MakeGenericType(dbContextType));
 
-        services.AddRabbitMqTransport(settings, servicePrefix, dbContextType, consumerAssemblies);
+        var databaseTopology = DatabasePoolOptions.ParseTopology(
+            configuration[DatabasePoolOptions.TopologyKey]);
+
+        services.AddRabbitMqTransport(settings, databaseTopology, servicePrefix, dbContextType, consumerAssemblies);
 
         return services;
     }
@@ -118,6 +122,7 @@ public static class DependencyInjection
     private static IServiceCollection AddRabbitMqTransport(
         this IServiceCollection services,
         IRabbitMqSettings rabbitSettings,
+        DatabaseTopology databaseTopology,
         string servicePrefix,
         Type? dbContextType,
         Assembly[] consumerAssemblies)
@@ -152,13 +157,21 @@ public static class DependencyInjection
 
             bus.UsingRabbitMq((context, rabbit) =>
             {
-                rabbit.Host(rabbitSettings.Host, host =>
+                rabbit.Host(rabbitSettings.Host, rabbitSettings.Port, rabbitSettings.VirtualHost, host =>
                 {
                     host.Username(rabbitSettings.UserName);
                     host.Password(rabbitSettings.Password);
                 });
 
                 rabbit.PurgeOnStartup = rabbitSettings.PurgeOnStartup;
+
+                var effectiveConcurrency = RabbitMqSettings.ResolveConcurrentMessageLimit(
+                    rabbitSettings.ConcurrentMessageLimit, databaseTopology);
+                rabbit.UseConcurrencyLimit(effectiveConcurrency);
+                if (rabbitSettings.PrefetchCount is { } prefetchCount)
+                {
+                    rabbit.PrefetchCount = prefetchCount;
+                }
 
                 rabbit.UseConsumeFilter(typeof(DomainEventScopeFilter<>), context);
 
@@ -227,6 +240,10 @@ public static class DependencyInjection
     private static void ConfigureOutboxGeneric<TDbContext>(IBusRegistrationConfigurator bus)
         where TDbContext : DbContext
     {
+        // Receive endpoints intentionally do not call UseEntityFrameworkOutbox<TDbContext>: consumers
+        // manage transactions via DbContextBase / IIdempotentExecutor (preventing nested-transaction
+        // conflicts with MassTransit's filter), while UseBusOutbox() still routes consumer-published
+        // messages through the outbox when saved.
         bus.AddEntityFrameworkOutbox<TDbContext>(outbox =>
         {
             outbox.UseDatabaseLocks();
