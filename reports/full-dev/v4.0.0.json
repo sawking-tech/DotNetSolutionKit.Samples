@@ -21,6 +21,28 @@
         "branch": 70.6
       },
       "templateCommit": "{\"message\":\"No commit found for SHA: v4.0.0\",\"documentation_url\":\"https://docs.github.com/rest/commits/commits#get-a-commit\",\"status\":\"422\"}"
+    },
+    {
+      "run": 52128894121,
+      "url": "https://github.com/sawking-tech/DotNetSolutionKit.Samples/actions/runs/52128894121",
+      "commit": "d3fb223a85111d6d78cf74e36bc5a1256e9da5e3",
+      "conclusion": "success",
+      "event": "push",
+      "workflow": "CI",
+      "started": "2026-12-27T15:17:37Z",
+      "finished": "2026-12-27T15:20:16Z",
+      "seconds": 159,
+      "tests": {
+        "failed": 0,
+        "passed": 658,
+        "skipped": 0,
+        "total": 658
+      },
+      "coverage": {
+        "line": 74.6,
+        "branch": 70.6
+      },
+      "templateCommit": "{\"message\":\"No commit found for SHA: v4.0.0\",\"documentation_url\":\"https://docs.github.com/rest/commits/commits#get-a-commit\",\"status\":\"422\"}"
     }
   ],
   "branch": "full-dev",
