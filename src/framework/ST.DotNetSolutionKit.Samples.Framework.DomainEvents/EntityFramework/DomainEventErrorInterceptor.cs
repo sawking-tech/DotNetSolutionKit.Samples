@@ -1,7 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
+namespace ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 
 /// <summary>
 /// Captures database command exceptions to be used during the Rollback phase.

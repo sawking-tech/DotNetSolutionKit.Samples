@@ -1,5 +1,6 @@
 // Part of DotNetSolutionKit (https://dotskit.sawking.tech/). MIT License, Copyright (c) 2025 Vladimir Savkin.
 
+using System.Globalization;
 using System.Net.Sockets;
 using ST.DotNetSolutionKit.Samples.Capabilities.Persistence;
 using Npgsql;
@@ -25,9 +26,33 @@ public static class PostgresSchemaGuard
     /// <param name="schemaName">The schema name to validate (e.g., 'auth' or 'auth_hangfire').</param>
     /// <param name="serviceName">Unique identity of the current service (e.g., assembly name).</param>
     /// <exception cref="InvalidOperationException">Thrown when the schema is already occupied by another service.</exception>
-    public static void EnsureExclusiveSchema(string connectionString, string schemaName, string serviceName)
+    public static void EnsureExclusiveSchema(
+        string connectionString,
+        string schemaName,
+        string serviceName,
+        bool allowDdl = true) =>
+        EnsureExclusiveSchema(connectionString, schemaName, serviceName, pool: null, allowDdl);
+
+    /// <summary>
+    /// Ensures exclusive schema ownership and, when <paramref name="pool"/> is provided and
+    /// <paramref name="allowDdl"/> is <c>true</c>, upserts this service's connection pool metadata
+    /// into <c>_service_metadata</c>. When <paramref name="allowDdl"/> is <c>false</c>, executes a
+    /// read-only ownership check with no DDL or advisory lock.
+    /// </summary>
+    public static void EnsureExclusiveSchema(
+        string connectionString,
+        string schemaName,
+        string serviceName,
+        ResolvedDatabasePoolOptions? pool,
+        bool allowDdl = true)
     {
         using var conn = OpenWithRetry(connectionString);
+
+        if (!allowDdl)
+        {
+            VerifyExistingOwnerReadOnly(conn, schemaName, serviceName);
+            return;
+        }
 
         using var transaction = conn.BeginTransaction();
         try
@@ -85,6 +110,13 @@ public static class PostgresSchemaGuard
                     $"Service '{serviceName}' is not allowed to use it to avoid data contamination.");
             }
 
+            if (pool is not null)
+            {
+                UpsertMetadata(conn, transaction, schemaName, "pool_topology", pool.Topology.ToString().ToLowerInvariant());
+                UpsertMetadata(conn, transaction, schemaName, "pool_max_size", pool.MaxPoolSize.ToString(CultureInfo.InvariantCulture));
+                UpsertMetadata(conn, transaction, schemaName, "last_started_utc", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            }
+
             transaction.Commit();
         }
         catch
@@ -92,6 +124,58 @@ public static class PostgresSchemaGuard
             transaction.Rollback();
             throw;
         }
+    }
+
+    private static void VerifyExistingOwnerReadOnly(NpgsqlConnection conn, string schemaName, string serviceName)
+    {
+        string? currentOwner;
+        try
+        {
+            using var cmd = new NpgsqlCommand(
+                $@"SELECT value FROM ""{schemaName}"".""_service_metadata"" WHERE key = 'owner'",
+                conn);
+            currentOwner = cmd.ExecuteScalar() as string;
+        }
+        catch (PostgresException ex) when (ex.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InvalidSchemaName)
+        {
+            throw new InvalidOperationException(
+                $"CRITICAL: PostgreSQL schema '{schemaName}' or its '_service_metadata' table does not exist, " +
+                $"and startup DDL is disabled. Run the service with '--migrate-only' before starting it, " +
+                $"or set Database:Migrations:ApplyOnStartup=true.",
+                ex);
+        }
+
+        if (currentOwner is null)
+        {
+            throw new InvalidOperationException(
+                $"CRITICAL: PostgreSQL schema '{schemaName}' has no recorded owner in '_service_metadata', " +
+                $"and startup DDL is disabled. Run the service with '--migrate-only' before starting it, " +
+                $"or set Database:Migrations:ApplyOnStartup=true.");
+        }
+
+        if (!string.Equals(currentOwner, serviceName, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"CRITICAL: PostgreSQL schema '{schemaName}' is already owned by '{currentOwner}'. " +
+                $"Service '{serviceName}' is not allowed to use it to avoid data contamination.");
+        }
+    }
+
+    private static void UpsertMetadata(
+        NpgsqlConnection conn,
+        NpgsqlTransaction transaction,
+        string schemaName,
+        string key,
+        string value)
+    {
+        using var cmd = new NpgsqlCommand(
+            $@"INSERT INTO ""{schemaName}"".""_service_metadata"" (key, value)
+               VALUES (@key, @value)
+               ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+            conn, transaction);
+        cmd.Parameters.AddWithValue("key", key);
+        cmd.Parameters.AddWithValue("value", value);
+        cmd.ExecuteNonQuery();
     }
 
     /// <summary>

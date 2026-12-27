@@ -1,5 +1,5 @@
+using ST.DotNetSolutionKit.Samples.Framework.DomainEvents;
 using ST.DotNetSolutionKit.Samples.Framework.DomainEvents.Handlers;
-using ST.DotNetSolutionKit.Samples.Common.Infrastructure.Persistence.EntityFramework.Events;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ST.DotNetSolutionKit.Samples.Framework.Testing;
