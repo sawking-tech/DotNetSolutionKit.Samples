@@ -80,7 +80,7 @@
       "--ServiceNameOrCustom",
       "Billing",
       "--HttpPort",
-      "5756",
+      "5221",
       "--Messaging",
       "rabbitmq:outbox",
       "--Storage",
